@@ -376,6 +376,10 @@ function csp_policy(bool $forMeta = false): string
         "base-uri 'self'",
         "form-action 'self' https://checkout.paystack.com",
     ];
+    if (function_exists('turnstile_enabled') && turnstile_enabled()) {
+        $directives[1] .= ' https://challenges.cloudflare.com';
+        $directives[6] .= ' https://challenges.cloudflare.com';
+    }
     // frame-ancestors only works as a header; framing is also refused by X-Frame-Options.
     if (!$forMeta) {
         $directives[] = "frame-ancestors 'self'";

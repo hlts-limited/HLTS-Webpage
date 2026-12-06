@@ -380,6 +380,8 @@
           button.classList.remove('is-loading');
           button.disabled = false;
         }
+        // A Turnstile pass works once; get a fresh one for the next try.
+        if (window.turnstile) form.querySelectorAll('.cf-turnstile').forEach((el) => window.turnstile.reset(el));
       }
     });
   }

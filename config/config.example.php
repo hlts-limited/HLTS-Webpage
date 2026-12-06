@@ -43,6 +43,13 @@ return [
         'secret' => '',
     ],
 
+    // Cloudflare dashboard > Turnstile > Add widget (domain hltsltd.com, mode "Managed").
+    // Leave both empty to keep Turnstile off; the other spam checks still run.
+    'turnstile' => [
+        'site_key' => '',
+        'secret_key' => '',
+    ],
+
     // Paystack dashboard > Settings > API Keys & Webhooks.
     // Set the webhook URL to https://hltsltd.com/paystack-webhook.php
     'paystack' => [

@@ -58,6 +58,7 @@ $footerColumns = ['schools', 'learn', 'build', 'company'];
               <button class="btn-hl btn-hl--primary" type="submit" data-submit><span class="btn-hl__label">Subscribe</span><span class="btn-hl__spinner" aria-hidden="true"></span></button>
             </div>
             <?= form_field('newsletter', 'terms') ?>
+            <?= turnstile_widget() ?>
             <?= success_panel() ?>
           </form>
         </div>
@@ -70,6 +71,9 @@ $footerColumns = ['schools', 'learn', 'build', 'company'];
       <div class="site-footer__mark" aria-hidden="true"><?= infinity_svg('footer') ?></div>
     </footer>
 
+<?php if (turnstile_enabled()): ?>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<?php endif; ?>
     <a class="whatsapp-float" href="https://wa.me/<?= h(config('whatsapp')) ?>" target="_blank" rel="noopener" aria-label="Chat with HLTS on WhatsApp"><?= icon('whatsapp') ?></a>
   </body>
 </html>

@@ -251,6 +251,7 @@ function form_open(string $key, array $attrs = []): string
     $html .= '<input type="hidden" name="return_to" value="' . h($_SERVER['REQUEST_URI'] ?? '/') . '">';
     // Honeypot: real visitors never see or fill this field.
     $html .= '<div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>';
+    $html .= form_started_field();
     $html .= '<div class="form-alert" role="alert" hidden></div>';
     return $html;
 }
@@ -370,7 +371,7 @@ function form_fields(string $formKey, array $names): string
 
 function submit_button(string $label, string $iconName = 'arrow-right'): string
 {
-    return '<button type="submit" class="btn-hl btn-hl--primary btn-hl--lg" data-submit><span class="btn-hl__label">' . h($label) . '</span> ' . icon($iconName) . '<span class="btn-hl__spinner" aria-hidden="true"></span></button>';
+    return turnstile_widget() . '<button type="submit" class="btn-hl btn-hl--primary btn-hl--lg" data-submit><span class="btn-hl__label">' . h($label) . '</span> ' . icon($iconName) . '<span class="btn-hl__spinner" aria-hidden="true"></span></button>';
 }
 
 /**

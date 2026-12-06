@@ -96,7 +96,7 @@ function db_update(string $table, int $id, array $row): void
 
 function migrate(PDO $pdo): void
 {
-    $version = 7;
+    $version = 8;
     $marker = STORAGE_DIR . '/.schema-' . db_driver() . '-' . md5((string) config('db.name') . (string) config('db.sqlite_path'));
     if (is_file($marker) && (int) file_get_contents($marker) >= $version) {
         return;
@@ -326,6 +326,19 @@ function migrate(PDO $pdo): void
         } catch (PDOException $e) {
             // Already there.
         }
+    }
+
+    // Version 8: remove the "MichaelZem" contact-form spam wave (Nov–Dec 2026) and its sync queue rows.
+    // Only rows carrying the bot's "$>$>" marker; nothing a person wrote matches. Approved by the CEO on 6 Dec 2026.
+    try {
+        $spam = "type = 'contact' AND payload LIKE '%$>$>%'";
+        $pdo->exec("DELETE FROM app_sync WHERE lead_id IN (SELECT id FROM (SELECT id FROM leads WHERE $spam) AS s)");
+        $removed = $pdo->exec("DELETE FROM leads WHERE $spam");
+        if ($removed) {
+            error_log("Removed $removed spam leads");
+        }
+    } catch (PDOException $e) {
+        error_log('Spam cleanup failed: ' . $e->getMessage());
     }
 
     $indexes = [

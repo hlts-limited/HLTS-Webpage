@@ -49,6 +49,13 @@ if (!empty($_POST['website'])) {
     exit;
 }
 
+// Filled in faster than a person could, or with a forged start time: same quiet treatment.
+if (form_too_fast($_POST)) {
+    log_event('FORM_TOO_FAST', $key);
+    wants_json() ? json_response(['ok' => true, 'message' => $definition['success']]) : render_message_page('Thank you', $definition['success'], true);
+    exit;
+}
+
 if (!rate_limit("form:$key:" . client_ip(), 6, 600)) {
     log_event('FORM_RATE_LIMITED', $key);
     $fail('Too many submissions from your connection. Please wait a few minutes and try again.', [], 429);
@@ -71,6 +78,17 @@ if ($key === 'student' && !isset($errors['course'])) {
 
 if ($errors) {
     $fail('Please check the highlighted fields.', $errors);
+}
+
+// Scam text (e.g. "$50,000,000 PER MONTH $>$>$>$> link"): thank them, but keep, email and sync nothing.
+if ($reason = spam_reason($data)) {
+    log_event('SPAM_BLOCKED', "$key: $reason");
+    wants_json() ? json_response(['ok' => true, 'message' => $definition['success']]) : render_message_page('Thank you', $definition['success'], true);
+    exit;
+}
+
+if (!turnstile_passed($_POST)) {
+    $fail('Please complete the quick check that you are not a robot, then send again.', [], 422);
 }
 
 // An uploaded CV is kept privately until it has been sent to the staff app.

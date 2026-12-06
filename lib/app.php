@@ -19,6 +19,7 @@ require __DIR__ . '/helpers.php';
 require __DIR__ . '/db.php';
 require __DIR__ . '/csrf.php';
 require __DIR__ . '/ratelimit.php';
+require __DIR__ . '/spam.php';
 require __DIR__ . '/mailer.php';
 require __DIR__ . '/auth.php';
 require __DIR__ . '/totp.php';

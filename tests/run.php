@@ -305,5 +305,19 @@ check('initials when the photo is missing from the server', str_contains(post_by
 check('an author name cannot inject markup', !str_contains(post_byline(['author_name' => '<b>x</b>']), '<b>'), post_byline(['author_name' => '<b>x</b>']));
 check('the posts table has the author columns', array_key_exists('author_name', db_one('SELECT * FROM posts LIMIT 1') ?? ['author_name' => 1]) && array_key_exists('author_photo', db_one('SELECT * FROM posts LIMIT 1') ?? ['author_photo' => 1]));
 
+// ---- Spam checks ---------------------------------------------------------------------------------
+same('the bot marker is spam', spam_reason(['message' => 'READ THE NEWS AND EARN $50,000,000 PER MONTH $>$>$>$> https://x.example/a']), 'marker');
+same('a jackpot amount is spam', spam_reason(['message' => 'The $150,000,000 Jackpot awaits']), 'money');
+same('a known spam host is spam', spam_reason(['message' => 'see https://tau.lu/abc']), 'host');
+same('a flood of links is spam', spam_reason(['message' => 'http://a.ng http://b.ng http://c.ng http://d.ng']), 'links');
+same('a real message is not spam', spam_reason(['name' => 'Ada Obi', 'message' => 'We have 450 pupils and a budget of ₦2,500,000. See https://school.ng']), null);
+same('ordinary prices are not spam', spam_reason(['message' => 'Is it $1,200 or $45,000 per term?']), null);
+check('a form sent after a few seconds is fine', !form_too_fast(['started' => (time() - 10) . '.' . form_started_sig(time() - 10)]));
+check('a form sent instantly is too fast', form_too_fast(['started' => time() . '.' . form_started_sig(time())]));
+check('a forged start time is caught', form_too_fast(['started' => (time() - 60) . '.0000000000000000']));
+check('an older page without the field still works', !form_too_fast([]));
+check('every form carries a signed start time', str_contains(form_open('contact'), 'name="started" value="'));
+check('Turnstile stays off without keys', !turnstile_enabled() && turnstile_widget() === '' && turnstile_passed([]));
+
 echo PHP_EOL . ($failures ? "$failures FAILED, " : '') . "$passes passed" . PHP_EOL;
 exit($failures ? 1 : 0);

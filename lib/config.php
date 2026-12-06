@@ -66,6 +66,12 @@ function config(string $key, $default = null)
             // The HLTS staff app receives every form submission. Sending stays off until
             // the secret is set in config.local.php (the same value as the app's
             // WEBSITE_WEBHOOK_SECRET on Vercel).
+            // Cloudflare Turnstile (free bot check on the forms). Off until both keys are set in config.local.php.
+            'turnstile' => [
+                'site_key' => (string) getenv('HLTS_TURNSTILE_SITE_KEY'),
+                'secret_key' => (string) getenv('HLTS_TURNSTILE_SECRET_KEY'),
+            ],
+
             'app_sync' => [
                 'url' => getenv('HLTS_APP_SYNC_URL') ?: 'https://hlts-hr.vercel.app/api/webhooks/website',
                 'secret' => (string) getenv('HLTS_APP_SYNC_SECRET'),
