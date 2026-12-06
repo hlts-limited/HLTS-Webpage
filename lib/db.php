@@ -96,7 +96,7 @@ function db_update(string $table, int $id, array $row): void
 
 function migrate(PDO $pdo): void
 {
-    $version = 8;
+    $version = 9;
     $marker = STORAGE_DIR . '/.schema-' . db_driver() . '-' . md5((string) config('db.name') . (string) config('db.sqlite_path'));
     if (is_file($marker) && (int) file_get_contents($marker) >= $version) {
         return;
@@ -337,6 +337,15 @@ function migrate(PDO $pdo): void
         if ($removed) {
             error_log("Removed $removed spam leads");
         }
+    } catch (PDOException $e) {
+        error_log('Spam cleanup failed: ' . $e->getMessage());
+    }
+
+    // Version 9: the XEvil captcha-solver adverts and one gambling message from the same weeks. Approved by the CEO on 6 Dec 2026.
+    try {
+        $spam = "type = 'contact' AND (payload LIKE '%XEvil%' OR payload LIKE '%others are already scoring top payouts%')";
+        $pdo->exec("DELETE FROM app_sync WHERE lead_id IN (SELECT id FROM (SELECT id FROM leads WHERE $spam) AS s)");
+        $pdo->exec("DELETE FROM leads WHERE $spam");
     } catch (PDOException $e) {
         error_log('Spam cleanup failed: ' . $e->getMessage());
     }

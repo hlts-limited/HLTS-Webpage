@@ -308,6 +308,7 @@ check('the posts table has the author columns', array_key_exists('author_name', 
 // ---- Spam checks ---------------------------------------------------------------------------------
 same('the bot marker is spam', spam_reason(['message' => 'READ THE NEWS AND EARN $50,000,000 PER MONTH $>$>$>$> https://x.example/a']), 'marker');
 same('a jackpot amount is spam', spam_reason(['message' => 'The $150,000,000 Jackpot awaits']), 'money');
+same('a captcha-solver advert is spam', spam_reason(['message' => 'XEvil 7.0 automatically solve most kind of captchas']), 'xevil');
 same('a known spam host is spam', spam_reason(['message' => 'see https://tau.lu/abc']), 'host');
 same('a flood of links is spam', spam_reason(['message' => 'http://a.ng http://b.ng http://c.ng http://d.ng']), 'links');
 same('a real message is not spam', spam_reason(['name' => 'Ada Obi', 'message' => 'We have 450 pupils and a budget of ₦2,500,000. See https://school.ng']), null);

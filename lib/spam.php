@@ -26,6 +26,10 @@ function spam_reason(array $data): ?string
     if (str_contains($text, '$>$>')) {
         return 'marker';
     }
+    // Captcha-solver adverts ("XEvil 7.0 automatically solve most kind of captchas…").
+    if (stripos($text, 'xevil') !== false) {
+        return 'xevil';
+    }
     // "$50,000,000", "$150,000,000": millions of dollars in a message to an edtech company.
     if (preg_match('/\$\s?\d{1,3}(,\d{3}){2,}/', $text)) {
         return 'money';
