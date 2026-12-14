@@ -77,6 +77,21 @@ function config(string $key, $default = null)
                 'secret' => (string) getenv('HLTS_APP_SYNC_SECRET'),
             ],
 
+            // The new staff app at staff.hltsltd.com (code in staffapp/, public folder staff/).
+            // It has its own MySQL database, separate from the website's. Set the details in
+            // config.local.php; until then staff.hltsltd.com/health reports it as not set up.
+            'staff' => [
+                'url' => 'https://staff.hltsltd.com',
+                'db' => [
+                    'driver' => 'mysql',
+                    'host' => 'localhost',
+                    'port' => 3306,
+                    'name' => '',
+                    'user' => '',
+                    'pass' => '',
+                ],
+            ],
+
             // Paystack. Payments stay switched off until a secret key is set.
             'paystack' => [
                 'public_key' => '',

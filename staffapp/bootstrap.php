@@ -1,0 +1,39 @@
+<?php
+/**
+ * Every staff app entry point starts here (staff/index.php, bin/staff-migrate.php, tests).
+ *
+ * The staff app (staff.hltsltd.com) lives in the same codebase as the website and reads the
+ * same config/config.local.php, but it has its own database, its own sign-in and its own
+ * headers. It deliberately does not load lib/app.php: the website's session cookie and admin
+ * logins must never mix with staff sign-ins.
+ *
+ *   staff/      public folder, the document root of staff.hltsltd.com
+ *   staffapp/   private code, never served (blocked in the root .htaccess)
+ */
+
+declare(strict_types=1);
+
+if (!defined('APP_ROOT')) {
+    define('APP_ROOT', dirname(__DIR__));
+}
+if (!defined('STORAGE_DIR')) {
+    define('STORAGE_DIR', APP_ROOT . '/storage');
+}
+define('STAFF_ROOT', __DIR__);
+
+require_once APP_ROOT . '/lib/config.php';
+require_once __DIR__ . '/lib/http.php';
+require_once __DIR__ . '/lib/db.php';
+require_once __DIR__ . '/lib/health.php';
+
+date_default_timezone_set((string) config('timezone', 'Africa/Lagos'));
+
+error_reporting(E_ALL);
+ini_set('display_errors', config('debug') && PHP_SAPI === 'cli' ? '1' : '0');
+if (PHP_SAPI !== 'cli') {
+    if (!is_dir(STORAGE_DIR . '/logs')) {
+        @mkdir(STORAGE_DIR . '/logs', 0775, true);
+    }
+    ini_set('log_errors', '1');
+    ini_set('error_log', STORAGE_DIR . '/logs/staff-php-errors.log');
+}

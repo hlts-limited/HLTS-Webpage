@@ -50,6 +50,19 @@ return [
         'secret_key' => '',
     ],
 
+    // The new staff app (staff.hltsltd.com) uses its OWN database, not the website's.
+    // hPanel > Databases > Management: create a new database and user (Hostinger adds your
+    // account prefix to both names), give the user all privileges on it, then fill these in.
+    // Check with https://staff.hltsltd.com/health.
+    'staff' => [
+        'db' => [
+            'host' => 'localhost',
+            'name' => '',
+            'user' => '',
+            'pass' => '',
+        ],
+    ],
+
     // Paystack dashboard > Settings > API Keys & Webhooks.
     // Set the webhook URL to https://hltsltd.com/paystack-webhook.php
     'paystack' => [
