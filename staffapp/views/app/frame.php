@@ -16,6 +16,7 @@ $icons = [
     'home' => 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z',
     'pay' => 'M3 6h18v12H3zM3 10h18M7 15h3',
     'fin' => 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+    'book' => 'M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4V4zM4 16a4 4 0 0 1 4-4h10M8 8h6',
     'hr' => 'M16 11a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0',
     'rec' => 'M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM21 21l-6.5-6.5',
     'crm' => 'M4 21V5l8-2 8 2v16M9 21v-5h6v5M8 9h2M14 9h2',
@@ -23,7 +24,33 @@ $icons = [
     'kpi' => 'M4 19h16M6 16l4-5 3 3 5-7',
     'teach' => 'M3 6l9-3 9 3-9 3zM7 8v6c3 2 7 2 10 0V8',
     'chat' => 'M4 5h16v11H9l-5 4z',
+    'more' => 'M5 12h.01M12 12h.01M19 12h.01',
 ];
+// Phone bottom bar: Home, Messages, then the person's next sections, with the
+// current section always shown; "More" opens the full menu.
+$navItems = staff_nav_for($roles);
+$isActive = fn (array $item) => $item['path'] === '/' ? $path === '/' : ($path === $item['path'] || str_starts_with($path, $item['path'] . '/'));
+$bottom = [];
+foreach ($navItems as $item) {
+    if (in_array($item['path'], ['/', '/messages'], true)) {
+        $bottom[] = $item;
+    }
+}
+foreach ($navItems as $item) {
+    if (count($bottom) >= 4) {
+        break;
+    }
+    if (!in_array($item, $bottom, true)) {
+        $bottom[] = $item;
+    }
+}
+foreach ($navItems as $item) {
+    if ($isActive($item) && !in_array($item, $bottom, true)) {
+        $bottom[count($bottom) - 1] = $item; // keep where you are visible
+    }
+}
+$order = array_flip(array_column($navItems, 'path'));
+usort($bottom, fn ($a, $b) => $order[$a['path']] <=> $order[$b['path']]);
 $svg = fn (string $key) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' . ($icons[$key] ?? '') . '"/></svg>';
 ?><!doctype html>
 <html lang="en">
@@ -34,7 +61,7 @@ $svg = fn (string $key) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d=
 <meta name="robots" content="noindex, nofollow">
 <meta name="csrf" content="<?= staff_e($csrf) ?>">
 <title><?= staff_e($title) ?> · HLTS staff</title>
-<link rel="stylesheet" href="/assets/staff.css?v=11">
+<link rel="stylesheet" href="/assets/staff.css?v=18">
 </head>
 <body class="app">
 <a class="skip" href="#main">Skip to content</a>
@@ -49,7 +76,6 @@ $svg = fn (string $key) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d=
 </aside>
 <div class="shell">
   <header class="top">
-    <button class="menu-toggle" type="button" aria-controls="side" aria-expanded="false" data-menu>Menu</button>
     <h1 class="top-title"><?= staff_e($title) ?></h1>
     <details class="me">
       <summary aria-label="Your account"><?= staff_avatar_for_user($session['user_id'], (string) $user['name']) ?></summary>
@@ -68,6 +94,12 @@ $svg = fn (string $key) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d=
 <?= $body ?>
   </main>
 </div>
-<script src="/assets/staff.js?v=8" defer></script>
+<nav class="bottom-bar" aria-label="Quick menu">
+  <?php foreach ($bottom as $item): ?>
+    <a href="<?= staff_e($item['path']) ?>"<?= $isActive($item) ? ' aria-current="page"' : '' ?>><?= $svg($item['icon']) ?><span><?= staff_e($item['label']) ?></span><?php if ($item['path'] === '/messages' && $unread > 0): ?><b class="badge" data-unread><?= $unread > 99 ? '99+' : $unread ?><span class="visually-hidden"> unread</span></b><?php endif; ?></a>
+  <?php endforeach; ?>
+  <button type="button" aria-controls="side" aria-expanded="false" data-menu><?= $svg('more') ?><span>More</span></button>
+</nav>
+<script src="/assets/staff.js?v=10" defer></script>
 </body>
 </html>

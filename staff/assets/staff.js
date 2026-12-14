@@ -3,15 +3,17 @@
   'use strict';
 
   // ---- Phone menu ----
-  var toggle = document.querySelector('[data-menu]');
-  if (toggle) {
+  var toggles = document.querySelectorAll('[data-menu]');
+  if (toggles.length) {
     var setOpen = function (open) {
       document.body.classList.toggle('menu-open', open);
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggles.forEach(function (t) { t.setAttribute('aria-expanded', open ? 'true' : 'false'); });
     };
-    toggle.addEventListener('click', function (e) {
-      e.stopPropagation();
-      setOpen(!document.body.classList.contains('menu-open'));
+    toggles.forEach(function (toggle) {
+      toggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        setOpen(!document.body.classList.contains('menu-open'));
+      });
     });
     // Tap outside the menu, or press Escape, to close it.
     document.addEventListener('click', function (e) {
@@ -597,18 +599,88 @@
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) {
           if (!data) return;
-          var link = document.querySelector('.side a[href="/messages"]');
-          if (!link) return;
-          var badge = link.querySelector('[data-unread]');
-          if (data.unread > 0) {
-            if (!badge) { badge = el2('b', 'badge'); badge.setAttribute('data-unread', ''); link.appendChild(badge); }
-            badge.textContent = data.unread > 99 ? '99+' : String(data.unread);
-          } else if (badge) {
-            badge.remove();
-          }
+          document.querySelectorAll('.side a[href="/messages"], .bottom-bar a[href="/messages"]').forEach(function (link) {
+            var badge = link.querySelector('[data-unread]');
+            if (data.unread > 0) {
+              if (!badge) { badge = el2('b', 'badge'); badge.setAttribute('data-unread', ''); link.appendChild(badge); }
+              badge.textContent = data.unread > 99 ? '99+' : String(data.unread);
+            } else if (badge) {
+              badge.remove();
+            }
+          });
         })
         .catch(function () {});
     }, 60000);
   }
+
+  // ---- Folded sub-tabs on phones: tap elsewhere to close ----
+  document.addEventListener('click', function (e) {
+    document.querySelectorAll('details.subnav-pick[open]').forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute('open'); });
+  });
+
+  // ---- Accounts: dropdowns that refresh the page, and running totals on journals ----
+  document.querySelectorAll('[data-autosubmit]').forEach(function (sel) {
+    sel.addEventListener('change', function () { if (sel.form) sel.form.submit(); });
+  });
+  function toKobo(text) {
+    var t = String(text || '').replace(/[₦,\s]/g, '');
+    var neg = /^\(.*\)$/.test(t);
+    t = t.replace(/[()]/g, '');
+    if (!/^\d*(\.\d{0,2})?$/.test(t) || t === '' || t === '.') return t === '' ? 0 : NaN;
+    var k = Math.round(parseFloat(t) * 100);
+    return neg ? -k : k;
+  }
+  function fmtKobo(k) {
+    return (k / 100).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  document.querySelectorAll('[data-journal], [data-opening]').forEach(function (form) {
+    var body = form.querySelector('[data-lines]') || form.querySelector('tbody');
+    var dOut = form.querySelector('[data-total=debit]');
+    var cOut = form.querySelector('[data-total=credit]');
+    var note = form.querySelector('[data-balance-note]');
+    var opening = form.hasAttribute('data-opening');
+    function sum() {
+      var d = 0, c = 0, bad = false;
+      form.querySelectorAll('input[name^="debit"]').forEach(function (i) { var k = toKobo(i.value); if (isNaN(k)) bad = true; else d += k; });
+      form.querySelectorAll('input[name^="credit"]').forEach(function (i) { var k = toKobo(i.value); if (isNaN(k)) bad = true; else c += k; });
+      dOut.textContent = fmtKobo(d);
+      cOut.textContent = fmtKobo(c);
+      if (!note) return;
+      note.classList.remove('alert');
+      if (bad) { note.textContent = 'Some amounts aren’t numbers.'; note.classList.add('alert'); }
+      else if (d === c) { note.textContent = d ? 'Balanced.' : ''; }
+      else if (opening) { note.textContent = 'Difference of ' + fmtKobo(Math.abs(d - c)) + ' will go to Opening balance equity.'; }
+      else { note.textContent = 'Out by ' + fmtKobo(Math.abs(d - c)) + '.'; note.classList.add('alert'); }
+    }
+    form.addEventListener('input', function (e) {
+      var t = e.target;
+      // Typing in one side clears the other on the same line.
+      if (t.name && /^(debit|credit)/.test(t.name) && t.value !== '') {
+        var other = t.closest('tr').querySelector('input[name^="' + (t.name.indexOf('debit') === 0 ? 'credit' : 'debit') + '"]');
+        if (other && other.value !== '') other.value = '';
+      }
+      sum();
+    });
+    var add = form.querySelector('[data-add-line]');
+    if (add) add.addEventListener('click', function () {
+      var rows = body.querySelectorAll('tr');
+      if (rows.length >= 60) return;
+      var copy = rows[rows.length - 1].cloneNode(true);
+      copy.querySelectorAll('input').forEach(function (i) { i.value = ''; });
+      copy.querySelector('select').selectedIndex = 0;
+      body.appendChild(copy);
+      copy.querySelector('select').focus();
+    });
+    body.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-remove-line]');
+      if (!b) return;
+      var rows = body.querySelectorAll('tr');
+      var row = b.closest('tr');
+      if (rows.length > 2) row.remove();
+      else { row.querySelectorAll('input').forEach(function (i) { i.value = ''; }); row.querySelector('select').selectedIndex = 0; }
+      sum();
+    });
+    sum();
+  });
   function el2(tag, cls) { var n = document.createElement(tag); n.className = cls; return n; }
 })();

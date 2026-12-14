@@ -175,3 +175,23 @@ function staff_file_size(int $bytes): string
 {
     return $bytes >= 1000000 ? round($bytes / 1000000, 1) . ' MB' : max(1, (int) round($bytes / 1000)) . ' KB';
 }
+
+/**
+ * A row of sub-tabs. On wide screens they show as a row; on phones they fold into one
+ * button showing the current tab, which opens the list. $items: [href, label, active].
+ */
+function staff_subnav(string $label, array $items, string $class = ''): string
+{
+    $current = 'Menu';
+    $links = '';
+    foreach ($items as [$href, $text, $active]) {
+        if ($active) {
+            $current = $text;
+        }
+        $links .= '<a href="' . staff_e($href) . '"' . ($active ? ' aria-current="page"' : '') . '>' . staff_e($text) . '</a>';
+    }
+    $icon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+    return '<details class="subnav-pick ' . staff_e($class) . '"><summary aria-label="' . staff_e($label) . ': ' . staff_e($current) . '">'
+        . $icon . '<span>' . staff_e($current) . '</span></summary><nav aria-label="' . staff_e($label) . '">' . $links . '</nav></details>'
+        . '<nav class="subnav ' . staff_e($class) . '" aria-label="' . staff_e($label) . '">' . $links . '</nav>';
+}

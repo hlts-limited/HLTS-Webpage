@@ -73,6 +73,12 @@ function staff_permissions(): array
         'issues.manage' => ['ceo', 'ops_manager'],
         'finance.read' => ['ceo', 'finance_officer'],
         'finance.write' => ['ceo', 'finance_officer'],
+        // Accounting (stage 3). Approving a journal is always someone other than its writer.
+        'accounts.read' => ['ceo', 'finance_officer'],
+        'accounts.post' => ['ceo', 'finance_officer'],
+        'accounts.approve' => ['ceo', 'finance_officer'],
+        'accounts.manage' => ['ceo', 'finance_officer'],
+        'accounts.reopen' => ['ceo'],
         'invoices.write' => ['ceo', 'finance_officer'],
         'budget.read' => ['ceo', 'finance_officer'],
         'budget.write' => ['ceo', 'finance_officer'],
@@ -172,6 +178,7 @@ function staff_nav(): array
         ['path' => '/', 'label' => 'Home', 'icon' => 'home', 'permission' => null, 'stage' => 1],
         ['path' => '/payroll', 'label' => 'Payroll', 'icon' => 'pay', 'permission' => 'payroll.read', 'stage' => 4],
         ['path' => '/finance', 'label' => 'Finance', 'icon' => 'fin', 'permission' => 'finance.read', 'stage' => 5],
+        ['path' => '/accounts', 'label' => 'Accounts', 'icon' => 'book', 'permission' => 'accounts.read', 'stage' => 3],
         ['path' => '/hr', 'label' => 'HR', 'icon' => 'hr', 'permission' => 'employees.read', 'stage' => 2],
         ['path' => '/recruitment', 'label' => 'Recruitment', 'icon' => 'rec', 'permission' => 'recruitment.read', 'stage' => 7],
         ['path' => '/clients', 'label' => 'Clients', 'icon' => 'crm', 'permission' => 'crm.read', 'stage' => 6],
@@ -183,7 +190,7 @@ function staff_nav(): array
 }
 
 /** The highest build stage that's live: menu items from later stages show "coming soon". */
-const STAFF_BUILT_STAGE = 2;
+const STAFF_BUILT_STAGE = 3;
 
 /** The menu entries these roles may open. */
 function staff_nav_for(array $roles): array

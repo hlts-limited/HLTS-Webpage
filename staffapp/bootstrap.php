@@ -31,12 +31,17 @@ require_once __DIR__ . '/lib/auth.php';
 require_once __DIR__ . '/lib/util.php';
 require_once __DIR__ . '/lib/files.php';
 require_once __DIR__ . '/lib/photos.php';
+require_once __DIR__ . '/lib/spreadsheet.php';
+require_once __DIR__ . '/lib/accounting.php';
+require_once __DIR__ . '/lib/acct-reports.php';
+require_once __DIR__ . '/lib/acct-bank.php';
 require_once __DIR__ . '/lib/hr.php';
 require_once __DIR__ . '/lib/messages.php';
 require_once __DIR__ . '/routes.php';
 require_once __DIR__ . '/pages/account.php';
 require_once __DIR__ . '/pages/hr.php';
 require_once __DIR__ . '/pages/messages.php';
+require_once __DIR__ . '/pages/accounts.php';
 
 date_default_timezone_set((string) config('timezone', 'Africa/Lagos'));
 
