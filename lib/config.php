@@ -82,6 +82,11 @@ function config(string $key, $default = null)
             // config.local.php; until then staff.hltsltd.com/health reports it as not set up.
             'staff' => [
                 'url' => 'https://staff.hltsltd.com',
+                // Off until staff accounts are copied across (Stage 10): until then the address
+                // shows the holding page, so nobody meets a sign-in page that can't know them.
+                'sign_in_open' => false,
+                // Shared with the current app, for moving signed-in staff across (Stage 12).
+                'handoff_secret' => '',
                 'db' => [
                     'driver' => 'mysql',
                     'host' => 'localhost',

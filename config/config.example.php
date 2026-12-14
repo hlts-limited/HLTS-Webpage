@@ -61,6 +61,11 @@ return [
             'user' => '',
             'pass' => '',
         ],
+        // Leave false until staff accounts are copied across; then true opens sign-in.
+        'sign_in_open' => false,
+        // Long random value, the same in the current app's settings. Used to move
+        // signed-in staff across at the switch-over. Leave empty until then.
+        'handoff_secret' => '',
     ],
 
     // Paystack dashboard > Settings > API Keys & Webhooks.

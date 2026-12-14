@@ -8,7 +8,7 @@
 <meta http-equiv="Content-Security-Policy" content="<?= staff_e(staff_csp(true)) ?>">
 <meta name="robots" content="noindex, nofollow">
 <title><?= staff_e($title) ?> · HLTS staff</title>
-<link rel="stylesheet" href="/assets/staff.css?v=1">
+<link rel="stylesheet" href="/assets/staff.css?v=2">
 </head>
 <body>
 <main class="card">

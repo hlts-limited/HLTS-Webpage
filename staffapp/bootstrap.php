@@ -25,6 +25,10 @@ require_once APP_ROOT . '/lib/config.php';
 require_once __DIR__ . '/lib/http.php';
 require_once __DIR__ . '/lib/db.php';
 require_once __DIR__ . '/lib/health.php';
+require_once __DIR__ . '/lib/security.php';
+require_once __DIR__ . '/lib/permissions.php';
+require_once __DIR__ . '/lib/auth.php';
+require_once __DIR__ . '/routes.php';
 
 date_default_timezone_set((string) config('timezone', 'Africa/Lagos'));
 

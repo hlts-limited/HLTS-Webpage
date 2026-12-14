@@ -80,7 +80,11 @@ function staff_e(?string $value): string
 /** Render staffapp/views/{name}.php with $vars in scope. */
 function staff_view(string $name, array $vars = [], int $status = 200): void
 {
-    $file = STAFF_ROOT . '/views/' . basename($name) . '.php';
+    // Only names made in code reach here; still, allow just "name" or "app/name".
+    if (!preg_match('~^(app/)?[a-z0-9-]+$~', $name)) {
+        throw new InvalidArgumentException('Bad view name.');
+    }
+    $file = STAFF_ROOT . '/views/' . $name . '.php';
     http_response_code($status);
     header('Content-Type: text/html; charset=utf-8');
     extract($vars, EXTR_SKIP);

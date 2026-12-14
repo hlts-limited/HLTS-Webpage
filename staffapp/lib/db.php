@@ -19,6 +19,10 @@ function staff_db_config(): array
     $testDb = PHP_SAPI === 'cli' ? (string) getenv('HLTS_TEST_STAFF_SQLITE') : '';
     if ($testDb !== '') {
         $cfg = ['driver' => 'sqlite', 'sqlite_path' => $testDb] + $cfg;
+    } elseif (PHP_SAPI === 'cli-server' && ($cfg['name'] === '' || $cfg['user'] === '')) {
+        // Local preview (php -S) without MySQL details: a throwaway SQLite file in storage/.
+        // Never used on Hostinger, which doesn't run PHP's built-in server.
+        $cfg = ['driver' => 'sqlite', 'sqlite_path' => STORAGE_DIR . '/staff-dev.sqlite'] + $cfg;
     }
     return $cfg;
 }
@@ -120,6 +124,10 @@ function staff_migrate(PDO $pdo): array
         // Read again under the lock: another request may have finished first.
         foreach (array_diff(array_keys($files), staff_applied_migrations($pdo)) as $version) {
             foreach (staff_split_sql((string) file_get_contents($files[$version])) as $statement) {
+                if (!$mysql) {
+                    // Tests run on SQLite, where an INTEGER PRIMARY KEY numbers itself.
+                    $statement = str_replace(' AUTO_INCREMENT', '', $statement);
+                }
                 $pdo->exec($statement);
             }
             $stmt = $pdo->prepare('INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)');
@@ -143,4 +151,50 @@ function staff_split_sql(string $sql): array
     );
     $statements = preg_split('/;\s*(\R|$)/', implode("\n", $lines)) ?: [];
     return array_values(array_filter(array_map('trim', $statements), fn (string $s) => $s !== ''));
+}
+
+// ---- Query helpers: prepared statements only -------------------------------------------------
+
+function staff_all(string $sql, array $params = []): array
+{
+    $stmt = staff_db()->prepare($sql);
+    $stmt->execute($params);
+    return $stmt->fetchAll();
+}
+
+function staff_one(string $sql, array $params = []): ?array
+{
+    $stmt = staff_db()->prepare($sql);
+    $stmt->execute($params);
+    $row = $stmt->fetch();
+    return $row === false ? null : $row;
+}
+
+function staff_value(string $sql, array $params = [])
+{
+    $stmt = staff_db()->prepare($sql);
+    $stmt->execute($params);
+    $value = $stmt->fetchColumn();
+    return $value === false ? null : $value;
+}
+
+function staff_run(string $sql, array $params = []): int
+{
+    $stmt = staff_db()->prepare($sql);
+    $stmt->execute($params);
+    return $stmt->rowCount();
+}
+
+/** Insert a row. Table and column names come from code, never from input. */
+function staff_insert(string $table, array $row): void
+{
+    $columns = array_keys($row);
+    $sql = sprintf('INSERT INTO %s (%s) VALUES (%s)', $table, implode(', ', $columns), implode(', ', array_fill(0, count($columns), '?')));
+    staff_db()->prepare($sql)->execute(array_values($row));
+}
+
+/** Now, in UTC, as stored in the database. */
+function staff_now(int $offsetSeconds = 0): string
+{
+    return gmdate('Y-m-d H:i:s', time() + $offsetSeconds);
 }
