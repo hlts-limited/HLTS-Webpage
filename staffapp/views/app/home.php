@@ -5,19 +5,58 @@ $hour = (int) (new DateTimeImmutable('now', new DateTimeZone('Africa/Lagos')))->
 $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
 $first = explode(' ', trim((string) $user['name']))[0] ?: 'there';
 $modules = array_values(array_filter(staff_nav_for($session['roles']), fn ($i) => $i['path'] !== '/'));
+$chats = staff_can($session['roles'], 'messages.use') ? array_slice(array_values(array_filter(staff_my_conversations($session['user_id'], 30), fn ($c) => $c['unread'] > 0)), 0, 5) : [];
+$notes = staff_all('SELECT * FROM notifications WHERE user_id = ? AND read_at IS NULL ORDER BY id DESC LIMIT 8', [$session['user_id']]);
 ob_start();
 ?>
 <section class="hello">
   <h2><?= staff_e($greeting . ', ' . $first) ?></h2>
-  <p class="muted">You're on the new staff app. Your daily work still happens in the current app until each part moves here.</p>
-  <p><a class="button" href="https://hlts-hr.vercel.app">Open the current staff app</a></p>
+  <p class="muted">You're on the new staff app. Parts marked “coming soon” are still in the current app.</p>
+  <p><a class="button secondary" href="https://hlts-hr.vercel.app">Open the current staff app</a></p>
 </section>
+
+<div class="grid-2">
+  <?php if (staff_can($session['roles'], 'messages.use')): ?>
+  <section class="panel">
+    <div class="panel-head"><h3>Messages</h3><a class="small" href="/messages">All chats</a></div>
+    <?php if (!$chats): ?>
+      <p class="muted">No unread messages.</p>
+    <?php else: ?>
+    <ul class="chats compact">
+      <?php foreach ($chats as $c): ?>
+      <li><a href="/messages/<?= staff_e($c['id']) ?>" class="unread">
+        <?= staff_chat_avatar($c) ?>
+        <span class="chat-main"><span class="chat-title"><?= staff_e($c['title']) ?></span><span class="chat-preview"><?= staff_e($c['preview']) ?></span></span>
+        <span class="chat-meta"><b class="badge"><?= $c['unread'] ?><span class="visually-hidden"> unread</span></b></span>
+      </a></li>
+      <?php endforeach; ?>
+    </ul>
+    <?php endif; ?>
+  </section>
+  <?php endif; ?>
+
+  <section class="panel">
+    <div class="panel-head"><h3>For you</h3>
+      <?php if ($notes): ?><form method="post" action="/notifications/read"><?= staff_csrf_field($session) ?><button class="link small" type="submit">Mark all read</button></form><?php endif; ?>
+    </div>
+    <?php if (!$notes): ?>
+      <p class="muted">Nothing new.</p>
+    <?php else: ?>
+    <ul class="notes">
+      <?php foreach ($notes as $n): ?>
+      <li><a href="/notifications/<?= (int) $n['id'] ?>"><strong><?= staff_e($n['title']) ?></strong><?php if ($n['body']): ?><br><span class="muted small"><?= staff_e($n['body']) ?></span><?php endif; ?></a><span class="muted small"><?= staff_e(staff_when_short($n['created_at'])) ?></span></li>
+      <?php endforeach; ?>
+    </ul>
+    <?php endif; ?>
+  </section>
+</div>
+
 <?php if ($modules): ?>
 <section class="panel">
   <h3>Your areas</h3>
   <ul class="tiles">
     <?php foreach ($modules as $item): ?>
-    <li><a href="<?= staff_e($item['path']) ?>"><span><?= staff_e($item['label']) ?></span><span class="muted small">Coming soon</span></a></li>
+    <li><a href="<?= staff_e($item['path']) ?>"><span><?= staff_e($item['label']) ?></span><?php if ($item['stage'] > STAFF_BUILT_STAGE): ?><span class="muted small">Coming soon</span><?php endif; ?></a></li>
     <?php endforeach; ?>
   </ul>
 </section>

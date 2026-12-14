@@ -24,6 +24,8 @@ function staff_dispatch(string $method, string $path): void
         'POST /account/password' => 'staff_post_password',
         'GET /account/security' => 'staff_page_security',
         'POST /account/security/two-factor' => 'staff_post_two_factor',
+        'GET /account/confirm' => 'staff_page_confirm',
+        'POST /account/confirm' => 'staff_post_confirm',
     ];
 
     $key = $method . ' ' . $path;
@@ -52,6 +54,11 @@ function staff_dispatch(string $method, string $path): void
         }
         return;
     }
+    if ($method === 'POST' && $_POST === [] && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+        // PHP drops the whole form when an upload is over the server's limit.
+        staff_view('message', ['title' => 'Too big', 'heading' => 'That file is too big', 'text' => 'Go back and choose a smaller file.'], 413);
+        return;
+    }
     if ($method === 'POST' && !staff_csrf_valid($session, $_POST['_csrf'] ?? null)) {
         staff_view('message', ['title' => 'Expired', 'heading' => 'This page had expired', 'text' => 'Go back, reload the page and try again.'], 400);
         return;
@@ -76,6 +83,17 @@ function staff_dispatch(string $method, string $path): void
         staff_page_home($session);
         return;
     }
+    foreach (staff_app_routes() as [$routeMethod, $pattern, $handler, $permission]) {
+        if ($routeMethod !== $method || !preg_match($pattern, $path, $m)) {
+            continue;
+        }
+        if ($permission !== null && !staff_can($session['roles'], $permission)) {
+            staff_app_view($session, 'denied', ['title' => 'No access'], 403);
+            return;
+        }
+        $handler($session, ...array_slice($m, 1));
+        return;
+    }
     foreach (staff_nav() as $item) {
         if ($method === 'GET' && $item['path'] === $path) {
             if ($item['permission'] !== null && !staff_can($session['roles'], $item['permission'])) {
@@ -87,6 +105,61 @@ function staff_dispatch(string $method, string $path): void
         }
     }
     staff_app_view($session, 'missing', ['title' => 'Not found'], 404);
+}
+
+/**
+ * Signed-in pages: [method, address pattern, handler, permission needed]. Pages that need more
+ * than one permission, or that depend on whose record it is, check again inside the handler.
+ */
+function staff_app_routes(): array
+{
+    $id = '([0-9a-f-]{36})';
+    return [
+        ['GET', '#^/me$#', 'staff_page_me', null],
+        ['POST', '#^/me/photo$#', 'staff_post_my_photo', null],
+        ['GET', "#^/photos/$id$#", 'staff_page_photo', null],
+        ['POST', '#^/me/documents$#', 'staff_post_my_document', null],
+        ['POST', '#^/me/bank$#', 'staff_post_my_bank', null],
+        ['POST', '#^/me/bank/cancel$#', 'staff_post_my_bank_cancel', null],
+        ['GET', '#^/notifications/(\d+)$#', 'staff_page_notification', null],
+        ['POST', '#^/notifications/read$#', 'staff_post_notifications_read', null],
+
+        ['GET', '#^/hr$#', 'staff_page_hr', 'employees.read'],
+        ['GET', '#^/hr/new$#', 'staff_page_hr_new', 'employees.write'],
+        ['POST', '#^/hr/new$#', 'staff_post_hr_new', 'employees.write'],
+        ['GET', "#^/hr/$id$#", 'staff_page_hr_profile', 'employees.read'],
+        ['GET', "#^/hr/$id/edit$#", 'staff_page_hr_edit', 'employees.write'],
+        ['POST', "#^/hr/$id/edit$#", 'staff_post_hr_edit', 'employees.write'],
+        ['POST', "#^/hr/$id/exit$#", 'staff_post_hr_exit', 'employees.write'],
+        ['POST', "#^/hr/$id/account$#", 'staff_post_hr_account', 'users.invite'],
+        ['POST', "#^/hr/$id/role$#", 'staff_post_hr_role', 'users.changeRole'],
+        ['POST', "#^/hr/$id/reset$#", 'staff_post_hr_reset', 'users.resetPassword'],
+        ['POST', "#^/hr/$id/active$#", 'staff_post_hr_active', 'users.deactivate'],
+        ['POST', "#^/hr/$id/documents$#", 'staff_post_hr_document', 'employees.write'],
+        ['POST', "#^/hr/$id/photo$#", 'staff_post_hr_photo', 'employees.write'],
+        ['GET', '#^/hr/documents$#', 'staff_page_hr_documents', 'documents.review'],
+        ['POST', "#^/documents/$id/review$#", 'staff_post_document_review', 'documents.review'],
+        ['POST', "#^/documents/$id/remove$#", 'staff_post_document_remove', null],
+        ['GET', "#^/documents/$id$#", 'staff_get_document', null],
+        ['GET', '#^/hr/bank$#', 'staff_page_hr_bank', 'bank.approve'],
+        ['POST', "#^/hr/bank/$id$#", 'staff_post_hr_bank', 'bank.approve'],
+
+        ['GET', '#^/messages$#', 'staff_page_messages', 'messages.use'],
+        ['GET', '#^/messages/new$#', 'staff_page_messages_new', 'messages.use'],
+        ['POST', '#^/messages/new$#', 'staff_post_messages_new', 'messages.use'],
+        ['GET', "#^/messages/$id$#", 'staff_page_thread', 'messages.use'],
+        ['POST', "#^/messages/$id$#", 'staff_post_thread', 'messages.use'],
+        ['GET', "#^/messages/$id/poll$#", 'staff_api_thread_poll', 'messages.use'],
+        ['POST', "#^/messages/$id/members$#", 'staff_post_thread_members', 'messages.use'],
+        ['POST', "#^/messages/$id/leave$#", 'staff_post_thread_leave', 'messages.use'],
+        ['POST', '#^/messages/delete/(\d+)$#', 'staff_post_message_delete', 'messages.use'],
+        ['POST', '#^/messages/delete$#', 'staff_post_delete_many', 'messages.use'],
+        ['POST', '#^/messages/forward$#', 'staff_post_forward', 'messages.use'],
+        ['GET', "#^/messages/file/$id$#", 'staff_get_chat_file', 'messages.use'],
+        ['GET', '#^/messages/unread$#', 'staff_api_unread', 'messages.use'],
+        ['GET', '#^/messages/investigate$#', 'staff_page_investigate', 'messages.investigate'],
+        ['POST', "#^/messages/investigate/$id$#", 'staff_post_investigate', 'messages.investigate'],
+    ];
 }
 
 // ---- Helpers -----------------------------------------------------------------------------------

@@ -26,7 +26,10 @@ $people = [
     ['dev-ceo', 'Practice CEO', 'ceo@example.test', 'hlts-901', 'ceo', null],
     ['dev-staff', 'Practice Teacher', 'teacher@example.test', 'hlts-902', 'staff', '["community_leader"]'],
     ['dev-new', 'Practice New Starter', 'new@example.test', 'hlts-903', 'supervisor', null],
+    ['dev-hr', 'Practice Welfare Officer', 'hr@example.test', 'hlts-904', 'welfare_hr', null],
+    ['dev-fin', 'Practice Finance Officer', 'finance@example.test', 'hlts-905', 'finance_officer', null],
 ];
+staff_run('DELETE FROM employees');
 $lines = ["Practice accounts for the local preview only.\n"];
 foreach ($people as [$id, $name, $email, $code, $role, $extra]) {
     $password = 'Practice-' . bin2hex(random_bytes(6));
@@ -37,6 +40,12 @@ foreach ($people as [$id, $name, $email, $code, $role, $extra]) {
         'password_hash' => staff_hash_password($password), 'role' => $role, 'extra_roles' => $extra,
         'active' => 1, 'must_change_password' => $id === 'dev-new' ? 1 : 0, 'two_factor_enabled' => 0,
         'school_id' => null, 'last_login_at' => null, 'created_at' => staff_now(), 'updated_at' => staff_now(),
+    ]);
+    staff_insert('employees', [
+        'id' => staff_uuid(), 'employee_code' => strtoupper($code), 'user_id' => $id, 'full_name' => $name, 'email' => $email,
+        'phone' => null, 'department' => $role === 'staff' ? 'Teaching' : 'Office', 'position' => STAFF_ROLE_LABELS[$role],
+        'office_role' => $role, 'salary_kobo' => 12000000, 'hire_date' => '2025-09-01', 'active' => 1,
+        'created_at' => staff_now(), 'updated_at' => staff_now(),
     ]);
     $lines[] = sprintf("%-22s %-10s %-12s %s\n", $email, $code, $role, $password);
 }

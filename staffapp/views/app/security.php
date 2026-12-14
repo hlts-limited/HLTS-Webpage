@@ -8,7 +8,6 @@ $csrf = staff_csrf_token($session);
 ob_start();
 ?>
 <?php if (!empty($_GET['changed'])): ?><p class="notice" role="status">Your password was changed.</p><?php endif; ?>
-<?php if (!empty($error)): ?><p class="alert" role="alert"><?= staff_e($error) ?></p><?php endif; ?>
 
 <?php if (!empty($backupCodes)): ?>
 <section class="panel narrow">

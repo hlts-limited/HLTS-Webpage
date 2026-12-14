@@ -7,8 +7,7 @@ ob_start();
 <section class="panel narrow">
   <h2><?= $forced ? 'Choose a new password' : 'Change password' ?></h2>
   <?php if ($forced): ?><p class="muted">Your password was set by HR. Choose your own before you continue.</p><?php endif; ?>
-  <?php if (!empty($error)): ?><p class="alert" role="alert"><?= staff_e($error) ?></p><?php endif; ?>
-  <form method="post" action="/account/password" class="form">
+    <form method="post" action="/account/password" class="form">
     <input type="hidden" name="_csrf" value="<?= staff_e($csrf) ?>">
     <input type="text" name="username" value="<?= staff_e($session['user']['email']) ?>" autocomplete="username" hidden>
     <label>Current password

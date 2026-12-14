@@ -7,7 +7,11 @@ $user = $session['user'];
 $roles = $session['roles'];
 $path = $current ?? staff_request_path();
 $csrf = staff_csrf_token($session);
-$initials = implode('', array_map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)), array_slice(preg_split('/\s+/', trim((string) $user['name'])) ?: ['?'], 0, 2)));
+$initials = staff_initials((string) $user['name']);
+if (staff_can($roles, 'messages.use')) {
+    staff_mark_delivered($session['user_id']);
+}
+$unread = staff_can($roles, 'messages.use') ? staff_unread_total($session['user_id']) : 0;
 $icons = [
     'home' => 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z',
     'pay' => 'M3 6h18v12H3zM3 10h18M7 15h3',
@@ -30,7 +34,7 @@ $svg = fn (string $key) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d=
 <meta name="robots" content="noindex, nofollow">
 <meta name="csrf" content="<?= staff_e($csrf) ?>">
 <title><?= staff_e($title) ?> · HLTS staff</title>
-<link rel="stylesheet" href="/assets/staff.css?v=2">
+<link rel="stylesheet" href="/assets/staff.css?v=11">
 </head>
 <body class="app">
 <a class="skip" href="#main">Skip to content</a>
@@ -39,7 +43,7 @@ $svg = fn (string $key) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d=
   <nav aria-label="Main">
     <?php foreach (staff_nav_for($roles) as $item): ?>
       <?php $active = $item['path'] === '/' ? $path === '/' : ($path === $item['path'] || str_starts_with($path, $item['path'] . '/')); ?>
-      <a href="<?= staff_e($item['path']) ?>"<?= $active ? ' aria-current="page"' : '' ?>><?= $svg($item['icon']) ?><span><?= staff_e($item['label']) ?></span></a>
+      <a href="<?= staff_e($item['path']) ?>"<?= $active ? ' aria-current="page"' : '' ?>><?= $svg($item['icon']) ?><span><?= staff_e($item['label']) ?></span><?php if ($item['path'] === '/messages' && $unread > 0): ?><b class="badge" data-unread><?= $unread > 99 ? '99+' : $unread ?><span class="visually-hidden"> unread</span></b><?php endif; ?></a>
     <?php endforeach; ?>
   </nav>
 </aside>
@@ -48,9 +52,10 @@ $svg = fn (string $key) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d=
     <button class="menu-toggle" type="button" aria-controls="side" aria-expanded="false" data-menu>Menu</button>
     <h1 class="top-title"><?= staff_e($title) ?></h1>
     <details class="me">
-      <summary aria-label="Your account"><span class="avatar" aria-hidden="true"><?= staff_e($initials) ?></span></summary>
+      <summary aria-label="Your account"><?= staff_avatar_for_user($session['user_id'], (string) $user['name']) ?></summary>
       <div class="me-menu">
         <p><strong><?= staff_e($user['name']) ?></strong><br><span class="muted small"><?= staff_e(STAFF_ROLE_LABELS[$user['role']] ?? $user['role']) ?></span></p>
+        <a href="/me">My profile</a>
         <a href="/account/security">Security</a>
         <a href="/account/password">Change password</a>
         <form method="post" action="/sign-out"><input type="hidden" name="_csrf" value="<?= staff_e($csrf) ?>"><button type="submit">Sign out</button></form>
@@ -58,9 +63,11 @@ $svg = fn (string $key) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d=
     </details>
   </header>
   <main id="main" class="page">
+<?php if (!empty($flash)): ?><p class="notice" role="status"><?= staff_e($flash) ?></p><?php endif; ?>
+<?php if (!empty($error)): ?><p class="alert" role="alert"><?= staff_e($error) ?></p><?php endif; ?>
 <?= $body ?>
   </main>
 </div>
-<script src="/assets/staff.js?v=3" defer></script>
+<script src="/assets/staff.js?v=8" defer></script>
 </body>
 </html>

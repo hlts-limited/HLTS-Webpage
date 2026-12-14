@@ -114,6 +114,8 @@ function staff_permissions(): array
 
         // ---- New in the rebuild ----
         'messages.use' => $all,
+        // Opening someone else's chat during a formal investigation (logged, the chat is told).
+        'messages.investigate' => ['ceo'],
         'tasks.self' => $all,
         // Clients (CRM): the same people who handle school enquiries and contracts today.
         'crm.read' => ['ceo', 'ops_manager', 'finance_officer'],
@@ -179,6 +181,9 @@ function staff_nav(): array
         ['path' => '/messages', 'label' => 'Messages', 'icon' => 'chat', 'permission' => 'messages.use', 'stage' => 2],
     ];
 }
+
+/** The highest build stage that's live: menu items from later stages show "coming soon". */
+const STAFF_BUILT_STAGE = 2;
 
 /** The menu entries these roles may open. */
 function staff_nav_for(array $roles): array
