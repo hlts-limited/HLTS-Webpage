@@ -589,3 +589,28 @@ legend { font-weight: 500; font-size: 14px; margin-bottom: 6px; }
   .table.lines tfoot td { display: block; padding: 0 !important; border: 0; }
   .table.lines tfoot td[colspan] { grid-column: 1 / -1; }
 }
+
+/* ---- Stage 4: payroll ---- */
+.chip.bad { background: color-mix(in srgb, #DC2626 12%, transparent); color: #B91C1C; }
+@media (prefers-color-scheme: dark) { .chip.bad { color: #F87171; } }
+.pay-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+.pay-step { display: flex; flex-direction: column; gap: 6px; }
+.pay-step h3 { margin: 0; }
+.pay-step p { margin: 0; }
+.pay-step .row-buttons { margin-top: auto; padding-top: 6px; }
+.pay-step.current { border-color: var(--accent); }
+.pay-step.done { opacity: .85; }
+input.tiny { width: 5.5em; text-align: right; }
+@media (min-width: 601px) { .pay-table td:first-child { min-width: 13em; } }
+.days-table td, .comp-table td, .band-table td { vertical-align: middle; }
+.comp-table input:not([type]), .band-table input:not(.tiny) { width: 100%; min-width: 0; }
+.two-col { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) {
+  .pay-steps, .two-col { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .days-table th, .days-table td { padding-left: 10px; padding-right: 10px; }
+  .comp-table th, .comp-table td { padding-left: 4px; padding-right: 4px; }
+  .comp-table th:not(:first-child), .comp-table td:not(:first-child) { width: 1%; white-space: nowrap; text-align: center; }
+  .comp-table input.tiny { width: 3.6em; }
+}

@@ -61,7 +61,7 @@ $svg = fn (string $key) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d=
 <meta name="robots" content="noindex, nofollow">
 <meta name="csrf" content="<?= staff_e($csrf) ?>">
 <title><?= staff_e($title) ?> · HLTS staff</title>
-<link rel="stylesheet" href="/assets/staff.css?v=18">
+<link rel="stylesheet" href="/assets/staff.css?v=21">
 </head>
 <body class="app">
 <a class="skip" href="#main">Skip to content</a>

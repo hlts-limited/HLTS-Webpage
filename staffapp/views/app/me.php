@@ -26,6 +26,7 @@ ob_start();
     <div><dt>Started</dt><dd><?= staff_e($employee['hire_date'] ? date('j M Y', strtotime($employee['hire_date'])) : '—') ?></dd></div>
   </dl>
   <p class="muted small">Something wrong here? Tell HR and they’ll correct it.</p>
+  <p><a class="button secondary small-btn" href="/me/payslips">My payslips</a></p>
 </section>
 
 <?php require __DIR__ . '/part-documents.php'; ?>

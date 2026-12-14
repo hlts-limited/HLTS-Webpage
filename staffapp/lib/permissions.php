@@ -190,7 +190,7 @@ function staff_nav(): array
 }
 
 /** The highest build stage that's live: menu items from later stages show "coming soon". */
-const STAFF_BUILT_STAGE = 3;
+const STAFF_BUILT_STAGE = 4;
 
 /** The menu entries these roles may open. */
 function staff_nav_for(array $roles): array

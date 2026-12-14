@@ -242,6 +242,9 @@ function staff_update_employee(array $employee, array $values, array $actor): vo
         }
     }
     staff_audit('employee.updated', $actor['user_id'], 'employee', $employee['id'], ['fields' => $changed]);
+    if (array_intersect($changed, ['salary_kobo', 'hire_date', 'exit_date', 'active'])) {
+        staff_payroll_reset_open('draft'); // open payroll runs are calculated again
+    }
 }
 
 /** Record that someone left (or undo it). Their sign-in is switched off too. */
@@ -254,6 +257,7 @@ function staff_set_employee_exit(array $employee, ?string $exitDate, ?string $ex
         staff_end_all_sessions($employee['user_id']);
     }
     staff_audit($leaving ? 'employee.exited' : 'employee.reinstated', $actor['user_id'], 'employee', $employee['id'], ['exit_type' => $exitType]);
+    staff_payroll_reset_open('draft');
 }
 
 // ---- Sign-in accounts ------------------------------------------------------------------------------
@@ -551,6 +555,7 @@ function staff_review_bank_change(string $requestId, bool $approve, string $note
     }
     if ($approve) {
         staff_run('UPDATE employees SET bank_name_enc = ?, bank_account_enc = ?, bank_account_name_enc = ?, bank_code = ?, bank_last4 = ?, bank_verified_at = ?, paystack_recipient_code = NULL, paystack_recipient_for = NULL, updated_at = ? WHERE id = ?', [$r['bank_name_enc'], $r['account_number_enc'], $r['account_name_enc'], $r['bank_code'], $r['last4'], staff_now(), staff_now(), $r['employee_id']]);
+        staff_payroll_reset_open('draft'); // held or not may have changed
     }
     if ($r['employee_user_id']) {
         staff_notify([$r['employee_user_id']], $approve ? 'Salary account verified' : 'Salary account change declined', $approve ? 'Account ending ' . $r['last4'] . ' will be used for your pay.' : $note, '/me');
