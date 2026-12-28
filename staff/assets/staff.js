@@ -684,3 +684,63 @@
   });
   function el2(tag, cls) { var n = document.createElement(tag); n.className = cls; return n; }
 })();
+
+// ---- Finance: invoice line totals, and copying a pay link ----
+(function () {
+  function toKobo(text) {
+    var t = String(text || '').replace(/[₦,\s]/g, '');
+    if (t === '') return 0;
+    if (!/^\d*(\.\d{0,2})?$/.test(t) || t === '.') return NaN;
+    return Math.round(parseFloat(t) * 100);
+  }
+  function fmt(k) { return (k / 100).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  document.querySelectorAll('[data-invoice]').forEach(function (form) {
+    var body = form.querySelector('[data-lines]');
+    var rate = parseFloat(form.getAttribute('data-vat-rate') || '0');
+    var vatBox = form.querySelector('input[name=vat]');
+    function sum() {
+      var sub = 0;
+      body.querySelectorAll('tr').forEach(function (tr) {
+        var q = parseInt(tr.querySelector('input[name^=quantity]').value || '1', 10);
+        var u = toKobo(tr.querySelector('input[name^=unit]').value);
+        var amt = isNaN(u) || isNaN(q) ? 0 : u * q;
+        tr.querySelector('[data-line-amount]').textContent = isNaN(u) ? '?' : fmt(amt);
+        sub += amt;
+      });
+      var vat = vatBox && vatBox.checked ? Math.round(sub * rate / 100) : 0;
+      form.querySelector('[data-sub]').textContent = fmt(sub);
+      form.querySelector('[data-vat]').textContent = fmt(vat);
+      form.querySelector('[data-grand]').textContent = fmt(sub + vat);
+    }
+    form.addEventListener('input', sum);
+    form.addEventListener('change', sum);
+    form.querySelector('[data-add-line]').addEventListener('click', function () {
+      var rows = body.querySelectorAll('tr');
+      if (rows.length >= 30) return;
+      var copy = rows[rows.length - 1].cloneNode(true);
+      copy.querySelectorAll('input').forEach(function (i) { i.value = i.name.indexOf('quantity') === 0 ? '1' : ''; });
+      body.appendChild(copy);
+      copy.querySelector('input').focus();
+      sum();
+    });
+    body.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-remove-line]');
+      if (!b) return;
+      var rows = body.querySelectorAll('tr');
+      var row = b.closest('tr');
+      if (rows.length > 1) row.remove();
+      else row.querySelectorAll('input').forEach(function (i) { i.value = i.name.indexOf('quantity') === 0 ? '1' : ''; });
+      sum();
+    });
+    sum();
+  });
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var src = btn.closest('div').querySelector('[data-copy-source]');
+      if (!src) return;
+      var done = function () { var t = btn.textContent; btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = t; }, 1600); };
+      if (navigator.clipboard) navigator.clipboard.writeText(src.value).then(done, function () { src.select(); });
+      else { src.select(); document.execCommand('copy'); done(); }
+    });
+  });
+})();

@@ -123,6 +123,10 @@ function staff_permissions(): array
         // Opening someone else's chat during a formal investigation (logged, the chat is told).
         'messages.investigate' => ['ceo'],
         'tasks.self' => $all,
+        // Expense claims (stage 5): anyone asks; someone else approves; Finance pays.
+        'expenses.request' => $all,
+        'expenses.approve' => ['ceo', 'finance_officer'],
+        'expenses.pay' => ['ceo', 'finance_officer'],
         // Clients (CRM): the same people who handle school enquiries and contracts today.
         'crm.read' => ['ceo', 'ops_manager', 'finance_officer'],
         'recruitment.read' => ['ceo', 'welfare_hr'],
@@ -190,7 +194,7 @@ function staff_nav(): array
 }
 
 /** The highest build stage that's live: menu items from later stages show "coming soon". */
-const STAFF_BUILT_STAGE = 4;
+const STAFF_BUILT_STAGE = 5;
 
 /** The menu entries these roles may open. */
 function staff_nav_for(array $roles): array

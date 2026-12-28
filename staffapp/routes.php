@@ -35,6 +35,28 @@ function staff_dispatch(string $method, string $path): void
         return;
     }
 
+    // The client's pay link and Paystack's webhook: public, found by an unguessable token or a signature.
+    $token = '([A-Za-z0-9_-]{20,40})';
+    if ($key === 'POST /webhooks/paystack') {
+        staff_api_paystack_webhook();
+        return;
+    }
+    foreach ([
+        ['GET', "#^/pay/$token$#", 'staff_page_pay'],
+        ['GET', "#^/pay/$token/pdf$#", 'staff_get_pay_pdf'],
+        ['POST', "#^/pay/$token/checkout$#", 'staff_post_pay_checkout'],
+        ['GET', "#^/pay/$token/done$#", 'staff_page_pay_done'],
+    ] as [$payMethod, $pattern, $handler]) {
+        if ($payMethod === $method && preg_match($pattern, $path, $m)) {
+            if ($method === 'POST' && !staff_same_origin()) {
+                staff_view('message', ['title' => 'Refused', 'heading' => 'This form came from another site', 'text' => 'Go back and try again.'], 403);
+                return;
+            }
+            $handler($m[1]);
+            return;
+        }
+    }
+
     if ($method === 'POST' && $key !== 'POST /handoff/issue' && !staff_same_origin()) {
         staff_view('message', ['title' => 'Refused', 'heading' => 'This form came from another site', 'text' => 'For your safety it was ignored. Go back and try again.'], 403);
         return;
@@ -79,6 +101,7 @@ function staff_dispatch(string $method, string $path): void
         return;
     }
 
+    staff_daily_jobs();
     if ($key === 'GET /') {
         staff_page_home($session);
         return;
@@ -197,6 +220,42 @@ function staff_app_routes(): array
         ['GET', '#^/accounts/months$#', 'staff_page_accounts_months', 'accounts.read'],
         ['POST', '#^/accounts/months/close$#', 'staff_post_accounts_month_close', 'accounts.manage'],
         ['POST', '#^/accounts/months/reopen$#', 'staff_post_accounts_month_reopen', 'accounts.reopen'],
+        ['GET', '#^/finance$#', 'staff_page_finance', 'finance.read'],
+        ['GET', '#^/finance/invoices$#', 'staff_page_fin_invoices', 'finance.read'],
+        ['GET', '#^/finance/invoices/new$#', 'staff_page_fin_invoice_new', 'invoices.write'],
+        ['POST', '#^/finance/invoices/new$#', 'staff_post_fin_invoice_new', 'invoices.write'],
+        ['GET', "#^/finance/invoices/$id$#", 'staff_page_fin_invoice', 'finance.read'],
+        ['GET', "#^/finance/invoices/$id/edit$#", 'staff_page_fin_invoice_edit', 'invoices.write'],
+        ['POST', "#^/finance/invoices/$id/edit$#", 'staff_post_fin_invoice_edit', 'invoices.write'],
+        ['POST', "#^/finance/invoices/$id/issue$#", 'staff_post_fin_invoice_issue', 'invoices.write'],
+        ['POST', "#^/finance/invoices/$id/delete$#", 'staff_post_fin_invoice_delete', 'invoices.write'],
+        ['POST', "#^/finance/invoices/$id/void$#", 'staff_post_fin_invoice_void', 'invoices.write'],
+        ['POST', "#^/finance/invoices/$id/payments$#", 'staff_post_fin_invoice_payment', 'invoices.write'],
+        ['POST', "#^/finance/invoices/$id/send$#", 'staff_post_fin_invoice_send', 'invoices.write'],
+        ['POST', "#^/finance/invoices/$id/link$#", 'staff_post_fin_invoice_link', 'invoices.write'],
+        ['GET', "#^/finance/invoices/$id/pdf$#", 'staff_get_fin_invoice_pdf', 'finance.read'],
+        ['POST', "#^/finance/payments/$id/void$#", 'staff_post_fin_payment_void', 'invoices.write'],
+        ['GET', "#^/finance/payments/$id/receipt$#", 'staff_get_fin_receipt', 'finance.read'],
+        ['GET', '#^/finance/clients$#', 'staff_page_fin_clients', 'finance.read'],
+        ['GET', '#^/finance/clients/new$#', 'staff_page_fin_client_new', 'invoices.write'],
+        ['POST', '#^/finance/clients/new$#', 'staff_post_fin_client_new', 'invoices.write'],
+        ['GET', "#^/finance/clients/$id$#", 'staff_page_fin_client', 'finance.read'],
+        ['POST', "#^/finance/clients/$id$#", 'staff_post_fin_client', 'invoices.write'],
+        ['GET', '#^/finance/owed$#', 'staff_page_fin_owed', 'finance.read'],
+        ['GET', '#^/finance/expenses$#', 'staff_page_fin_expenses', 'finance.read'],
+        ['GET', '#^/finance/budget$#', 'staff_page_fin_budget', 'budget.read'],
+        ['POST', '#^/finance/budget/(start|save|submit|approve|send-back|topup|review|close)$#', 'staff_post_fin_budget', 'budget.read'],
+        ['POST', "#^/finance/budget/topups/$id$#", 'staff_post_fin_budget_topup', 'budget.approve'],
+        ['GET', '#^/finance/settings$#', 'staff_page_fin_settings', 'finance.read'],
+        ['POST', '#^/finance/settings$#', 'staff_post_fin_settings', 'settings.manage'],
+        ['GET', '#^/expenses$#', 'staff_page_my_expenses', 'expenses.request'],
+        ['POST', '#^/expenses$#', 'staff_post_my_expenses', 'expenses.request'],
+        ['GET', "#^/expenses/$id$#", 'staff_page_expense', null],
+        ['POST', "#^/expenses/$id/decide$#", 'staff_post_expense_decide', 'expenses.approve'],
+        ['POST', "#^/expenses/$id/pay$#", 'staff_post_expense_pay', 'expenses.pay'],
+        ['POST', "#^/expenses/$id/cancel$#", 'staff_post_expense_cancel', 'expenses.request'],
+        ['POST', "#^/expenses/$id/files$#", 'staff_post_expense_file', 'expenses.request'],
+        ['GET', "#^/expenses/files/$id$#", 'staff_get_expense_file', null],
         ['GET', '#^/accounts/opening$#', 'staff_page_accounts_opening', 'accounts.manage'],
         ['POST', '#^/accounts/opening$#', 'staff_post_accounts_opening', 'accounts.manage'],
         ['GET', '#^/accounts/chart$#', 'staff_page_accounts_chart', 'accounts.read'],

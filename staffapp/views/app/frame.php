@@ -61,7 +61,7 @@ $svg = fn (string $key) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d=
 <meta name="robots" content="noindex, nofollow">
 <meta name="csrf" content="<?= staff_e($csrf) ?>">
 <title><?= staff_e($title) ?> · HLTS staff</title>
-<link rel="stylesheet" href="/assets/staff.css?v=21">
+<link rel="stylesheet" href="/assets/staff.css?v=24">
 </head>
 <body class="app">
 <a class="skip" href="#main">Skip to content</a>
@@ -100,6 +100,6 @@ $svg = fn (string $key) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d=
   <?php endforeach; ?>
   <button type="button" aria-controls="side" aria-expanded="false" data-menu><?= $svg('more') ?><span>More</span></button>
 </nav>
-<script src="/assets/staff.js?v=10" defer></script>
+<script src="/assets/staff.js?v=11" defer></script>
 </body>
 </html>
