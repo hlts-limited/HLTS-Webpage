@@ -12,7 +12,7 @@ require __DIR__ . '/part-finance-tabs.php';
   <div class="panel-head">
     <div>
       <h2><?= staff_e($inv['number'] ?: 'Draft invoice') ?> <?php require __DIR__ . '/part-invoice-state.php'; ?></h2>
-      <p class="muted small"><a href="/finance/clients/<?= staff_e($inv['client_id']) ?>"><?= staff_e($inv['client_name']) ?></a> · dated <?= staff_e(date('j M Y', strtotime($inv['issue_date']))) ?> · due <?= staff_e(date('j M Y', strtotime($inv['due_date']))) ?></p>
+      <p class="muted small"><a href="/clients/<?= staff_e($inv['client_id']) ?>"><?= staff_e($inv['client_name']) ?></a> · dated <?= staff_e(date('j M Y', strtotime($inv['issue_date']))) ?> · due <?= staff_e(date('j M Y', strtotime($inv['due_date']))) ?></p>
     </div>
     <a class="button secondary small-btn" href="/finance/invoices/<?= staff_e($inv['id']) ?>/pdf" target="_blank" rel="noopener">PDF</a>
   </div>

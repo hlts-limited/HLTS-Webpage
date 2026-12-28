@@ -4,7 +4,7 @@ $finItems = [];
 foreach ([
     'overview' => ['/finance', 'Overview', 'finance.read'],
     'invoices' => ['/finance/invoices', 'Invoices', 'finance.read'],
-    'clients' => ['/finance/clients', 'Clients', 'finance.read'],
+    'clients' => ['/clients/list', 'Clients', 'finance.read'],
     'owed' => ['/finance/owed', 'Money owed', 'finance.read'],
     'expenses' => ['/finance/expenses', 'Expenses', 'finance.read'],
     'budget' => ['/finance/budget', 'Budget', 'budget.read'],

@@ -41,6 +41,15 @@ function staff_dispatch(string $method, string $path): void
         staff_api_paystack_webhook();
         return;
     }
+    // hltsltd.com: form deliveries and the price list, signed with the shared key (same paths as the old app).
+    if ($key === 'POST /api/webhooks/website') {
+        staff_api_website_delivery();
+        return;
+    }
+    if ($key === 'GET /api/webhooks/website/prices') {
+        staff_api_website_prices();
+        return;
+    }
     foreach ([
         ['GET', "#^/pay/$token$#", 'staff_page_pay'],
         ['GET', "#^/pay/$token/pdf$#", 'staff_get_pay_pdf'],
@@ -236,11 +245,8 @@ function staff_app_routes(): array
         ['GET', "#^/finance/invoices/$id/pdf$#", 'staff_get_fin_invoice_pdf', 'finance.read'],
         ['POST', "#^/finance/payments/$id/void$#", 'staff_post_fin_payment_void', 'invoices.write'],
         ['GET', "#^/finance/payments/$id/receipt$#", 'staff_get_fin_receipt', 'finance.read'],
-        ['GET', '#^/finance/clients$#', 'staff_page_fin_clients', 'finance.read'],
-        ['GET', '#^/finance/clients/new$#', 'staff_page_fin_client_new', 'invoices.write'],
-        ['POST', '#^/finance/clients/new$#', 'staff_post_fin_client_new', 'invoices.write'],
-        ['GET', "#^/finance/clients/$id$#", 'staff_page_fin_client', 'finance.read'],
-        ['POST', "#^/finance/clients/$id$#", 'staff_post_fin_client', 'invoices.write'],
+        // Finance's client pages moved into Clients (CRM).
+        ['GET', '#^/finance/clients(?:/(new|[0-9a-f-]{36}))?$#', 'staff_page_fin_clients_moved', null],
         ['GET', '#^/finance/owed$#', 'staff_page_fin_owed', 'finance.read'],
         ['GET', '#^/finance/expenses$#', 'staff_page_fin_expenses', 'finance.read'],
         ['GET', '#^/finance/budget$#', 'staff_page_fin_budget', 'budget.read'],
@@ -265,6 +271,33 @@ function staff_app_routes(): array
         ['POST', "#^/accounts/chart/$id$#", 'staff_post_accounts_account', 'accounts.manage'],
         ['GET', '#^/accounts/settings$#', 'staff_page_accounts_settings', 'accounts.manage'],
         ['POST', '#^/accounts/settings$#', 'staff_post_accounts_settings', 'accounts.manage'],
+
+        ['GET', '#^/clients$#', 'staff_page_crm', 'crm.read'],
+        ['GET', '#^/clients/leads$#', 'staff_page_crm_leads', 'crm.read'],
+        ['GET', '#^/clients/leads/new$#', 'staff_page_crm_lead_new', 'crm.write'],
+        ['POST', '#^/clients/leads/new$#', 'staff_post_crm_lead_new', 'crm.write'],
+        ['GET', "#^/clients/leads/$id$#", 'staff_page_crm_lead', 'crm.read'],
+        ['POST', "#^/clients/leads/$id$#", 'staff_post_crm_lead', 'crm.write'],
+        ['POST', "#^/clients/leads/$id/(stage|lost|reopen|won|value|log)$#", 'staff_post_crm_lead_action', 'crm.write'],
+        ['GET', '#^/clients/list$#', 'staff_page_crm_clients', 'crm.read'],
+        ['GET', '#^/clients/new$#', 'staff_page_crm_client_new', 'crm.read'],
+        ['POST', '#^/clients/new$#', 'staff_post_crm_client_new', 'crm.read'],
+        ['GET', '#^/clients/contracts$#', 'staff_page_crm_contracts', 'crm.read'],
+        ['POST', '#^/clients/terms$#', 'staff_post_crm_term', 'terms.manage'],
+        ['POST', "#^/clients/terms/$id$#", 'staff_post_crm_term', 'terms.manage'],
+        ['POST', "#^/clients/terms/$id/invoices$#", 'staff_post_crm_term_invoices', 'contracts.write'],
+        ['GET', '#^/clients/prices$#', 'staff_page_crm_prices', 'sales.guide'],
+        ['GET', '#^/clients/prices/edit$#', 'staff_page_crm_prices_edit', 'prices.manage'],
+        ['POST', '#^/clients/prices/edit$#', 'staff_post_crm_prices', 'prices.manage'],
+        ['GET', '#^/clients/website$#', 'staff_page_crm_website', 'website.inbox'],
+        ['GET', "#^/clients/website/$id$#", 'staff_page_crm_website_one', 'website.inbox'],
+        ['POST', "#^/clients/website/$id$#", 'staff_post_crm_website_one', 'website.inbox'],
+        ['GET', "#^/clients/website/$id/cv$#", 'staff_get_crm_website_cv', 'website.inbox'],
+        ['POST', "#^/clients/follow-ups/$id/done$#", 'staff_post_crm_follow_up_done', 'crm.write'],
+        ['GET', "#^/clients/$id$#", 'staff_page_crm_client', 'crm.read'],
+        ['POST', "#^/clients/$id$#", 'staff_post_crm_client', 'crm.read'],
+        ['POST', "#^/clients/$id/(log|contact|contract)$#", 'staff_post_crm_client_action', 'crm.read'],
+        ['POST', "#^/clients/$id/(contact|contract|contact-remove|contract-remove)/$id$#", 'staff_post_crm_client_action', 'crm.read'],
 
         ['GET', '#^/messages$#', 'staff_page_messages', 'messages.use'],
         ['GET', '#^/messages/new$#', 'staff_page_messages_new', 'messages.use'],

@@ -129,6 +129,9 @@ function staff_permissions(): array
         'expenses.pay' => ['ceo', 'finance_officer'],
         // Clients (CRM): the same people who handle school enquiries and contracts today.
         'crm.read' => ['ceo', 'ops_manager', 'finance_officer'],
+        'crm.write' => ['ceo', 'ops_manager'],
+        // The price list is the CEO's; the sales team (sales.guide) uses it.
+        'prices.manage' => ['ceo'],
         'recruitment.read' => ['ceo', 'welfare_hr'],
     ];
     return $p;
@@ -194,7 +197,7 @@ function staff_nav(): array
 }
 
 /** The highest build stage that's live: menu items from later stages show "coming soon". */
-const STAFF_BUILT_STAGE = 5;
+const STAFF_BUILT_STAGE = 6;
 
 /** The menu entries these roles may open. */
 function staff_nav_for(array $roles): array

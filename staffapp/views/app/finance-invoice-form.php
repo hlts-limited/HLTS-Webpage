@@ -17,7 +17,7 @@ require __DIR__ . '/part-finance-tabs.php';
   <h2><?= $invoice ? 'Edit draft invoice' : 'New invoice' ?></h2>
   <p class="muted small">Saved as a draft first. A draft has no number and isn’t in the books until you issue it.</p>
   <?php if (!$clients): ?>
-    <p class="alert">Add the client first. <a href="/finance/clients/new">New client</a></p>
+    <p class="alert">Add the client first. <a href="/clients/new?invoice=1">New client</a></p>
   <?php else: ?>
   <form method="post" action="<?= $invoice ? '/finance/invoices/' . staff_e($invoice['id']) . '/edit' : '/finance/invoices/new' ?>" class="form" data-invoice data-vat-rate="<?= staff_e((string) $vatRate) ?>">
     <?= staff_csrf_field($session) ?>
@@ -26,7 +26,7 @@ require __DIR__ . '/part-finance-tabs.php';
       <label>Invoice date <input type="date" name="issue_date" required value="<?= staff_e((string) ($in['issue_date'] ?? '')) ?>"></label>
       <label>Due date <input type="date" name="due_date" required value="<?= staff_e((string) ($in['due_date'] ?? '')) ?>"></label>
     </div>
-    <p class="small"><a href="/finance/clients/new">New client</a></p>
+    <p class="small"><a href="/clients/new?invoice=1">New client</a></p>
     <table class="table lines inv-lines">
       <thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Unit price (₦)</th><th>Income</th><th class="num">Amount</th><th><span class="visually-hidden">Remove</span></th></tr></thead>
       <tbody data-lines>

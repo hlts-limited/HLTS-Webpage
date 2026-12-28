@@ -25,7 +25,7 @@ require __DIR__ . '/part-finance-tabs.php';
     <tbody>
     <?php foreach ($aged['clients'] as $c): ?>
       <tr>
-        <td class="c-main c-top" data-label="Client"><a href="/finance/clients/<?= staff_e($c['client_id']) ?>"><?= staff_e($c['name']) ?></a>
+        <td class="c-main c-top" data-label="Client"><a href="/clients/<?= staff_e($c['client_id']) ?>"><?= staff_e($c['name']) ?></a>
           <span class="muted small"><?php foreach ($c['invoices'] as $n => $i): ?><?= $n ? ', ' : '' ?><a href="/finance/invoices/<?= staff_e($i['id']) ?>"><?= staff_e($i['number']) ?></a><?= $i['days_late'] ? ' (' . $i['days_late'] . ' days late)' : '' ?><?php endforeach; ?></span></td>
         <?php foreach (array_keys(STAFF_FIN_AGE_BUCKETS) as $k): ?><td class="num<?= $k === 'current' ? '' : ' opt' ?><?= $c[$k] ? '' : ' c-hide' ?>" data-label="<?= staff_e(STAFF_FIN_AGE_BUCKETS[$k]) ?>"><?= $money($c[$k]) ?></td><?php endforeach; ?>
         <td class="num c-amt up strong" data-label="Total"><?= $money($c['total']) ?></td>

@@ -13,7 +13,8 @@
 declare(strict_types=1);
 
 const STAFF_FIN_METHODS = ['transfer' => 'Bank transfer', 'cash' => 'Cash', 'cheque' => 'Cheque', 'pos' => 'POS / card', 'paystack' => 'Paystack (online)'];
-const STAFF_FIN_KINDS = ['school' => 'School', 'individual' => 'Individual'];
+/** Kinds of client. Organisations (companies, churches, NGOs) share the schools' part of the books. */
+const STAFF_FIN_KINDS = ['school' => 'School', 'organisation' => 'Organisation', 'individual' => 'Individual'];
 /** Days a pay link keeps working after its invoice is paid in full or voided. */
 const STAFF_FIN_LINK_DAYS = 90;
 
@@ -186,7 +187,7 @@ function staff_fin_save_client(array $session, ?array $existing, array $in)
         return ['error' => 'Give the client’s name.'];
     }
     if (!isset(STAFF_FIN_KINDS[$kind])) {
-        return ['error' => 'Choose school or individual.'];
+        return ['error' => 'Choose the type of client.'];
     }
     if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         return ['error' => 'That email address doesn’t look right.'];
@@ -205,7 +206,7 @@ function staff_fin_save_client(array $session, ?array $existing, array $in)
         'updated_at' => staff_now(),
     ];
     if ($existing) {
-        if ($existing['kind'] !== $kind && staff_value("SELECT 1 FROM invoices WHERE client_id = ? AND status <> 'draft' AND deleted_at IS NULL", [$existing['id']])) {
+        if (staff_fin_receivable_key($existing['kind']) !== staff_fin_receivable_key($kind) && staff_value("SELECT 1 FROM invoices WHERE client_id = ? AND status <> 'draft' AND deleted_at IS NULL", [$existing['id']])) {
             return ['error' => 'A client with invoices can’t change between school and individual (their invoices are in that part of the books).'];
         }
         $row['active'] = empty($in['inactive']) ? 1 : 0;
@@ -878,6 +879,7 @@ function staff_daily_jobs(bool $force = false): ?array
     try {
         $r = staff_fin_daily($today);
         $r['payroll_locked'] = staff_payroll_lock_finished();
+        $r['crm'] = staff_crm_daily($today);
         return $r;
     } catch (Throwable $e) {
         error_log('[staff daily] ' . $e->getMessage());

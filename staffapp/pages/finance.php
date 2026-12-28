@@ -206,59 +206,11 @@ function staff_fin_send_pdf(string $bytes, string $name): void
     echo $bytes;
 }
 
-// ---- Clients --------------------------------------------------------------------------------------------
+// ---- Clients (moved to /clients) ---------------------------------------------------------------------
 
-function staff_page_fin_clients(array $session): void
+function staff_page_fin_clients_moved(array $session, string $which = ''): void
 {
-    $q = trim((string) ($_GET['q'] ?? ''));
-    $kind = (string) ($_GET['kind'] ?? '');
-    staff_fin_view($session, 'finance-clients', 'Clients', 'clients', ['clients' => staff_fin_clients($q, $kind), 'q' => $q, 'kind' => $kind]);
-}
-
-function staff_page_fin_client_new(array $session, array $vars = [], int $status = 200): void
-{
-    staff_fin_view($session, 'finance-client-form', 'New client', 'clients', $vars + ['client' => null, 'input' => $vars['input'] ?? ['kind' => 'school']], $status);
-}
-
-function staff_post_fin_client_new(array $session): void
-{
-    $r = staff_fin_save_client($session, null, $_POST);
-    if (is_array($r)) {
-        staff_page_fin_client_new($session, ['error' => $r['error'], 'input' => $_POST], 422);
-        return;
-    }
-    staff_flash($session, 'Client added.');
-    staff_redirect(!empty($_POST['then_invoice']) ? '/finance/invoices/new?client=' . $r : '/finance/clients/' . $r);
-}
-
-function staff_page_fin_client(array $session, string $id, array $vars = [], int $status = 200): void
-{
-    $c = staff_fin_client($id);
-    if (!$c) {
-        staff_fin_missing($session);
-        return;
-    }
-    $invoices = staff_fin_invoices(['client' => $id], 500);
-    $payments = staff_all('SELECT p.*, i.number AS invoice_number FROM invoice_payments p JOIN invoices i ON i.id = p.invoice_id WHERE i.client_id = ? ORDER BY p.paid_on DESC', [$id]);
-    $owed = array_sum(array_map(fn ($i) => $i['status'] === 'issued' ? $i['balance_kobo'] : 0, $invoices));
-    staff_fin_view($session, 'finance-client', $c['name'], 'clients', $vars + [
-        'client' => $c, 'invoices' => $invoices, 'payments' => $payments, 'owed' => $owed, 'input' => $vars['input'] ?? $c,
-    ], $status);
-}
-
-function staff_post_fin_client(array $session, string $id): void
-{
-    $c = staff_fin_client($id);
-    if (!$c) {
-        staff_fin_missing($session);
-        return;
-    }
-    $r = staff_fin_save_client($session, $c, $_POST);
-    if (is_array($r)) {
-        staff_page_fin_client($session, $id, ['error' => $r['error'], 'input' => $_POST + ['id' => $id]], 422);
-        return;
-    }
-    staff_fin_back($session, '/finance/clients/' . $id, null, 'Client saved.');
+    staff_redirect('/clients' . ($which === '' ? '/list' : ($which === 'new' ? '/new' : '/' . $which)), 301);
 }
 
 // ---- Money owed ---------------------------------------------------------------------------------------
