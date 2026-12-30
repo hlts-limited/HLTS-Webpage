@@ -21,7 +21,10 @@ $back = $back ?? '/attendance';
     </div>
     <?php if (!$card['expected'] && !$in): ?>
       <p class="muted small">You aren’t posted to a school today.</p>
-    <?php elseif (!$in || !$out): ?>
+    <?php elseif (!$in || !$out): $tc = $card['teaching']; ?>
+    <?php if ($in && $tc['owed']): $n = count($tc['owed']); ?>
+    <p class="notice"><?= $tc['can_skip'] ? 'Before you clock out, file today’s teaching record.' : 'File your teaching record' . ($n > 1 ? 's' : '') . ' before you clock out' . ($tc['last_day'] ? ': it’s your last school day this week.' : ': ' . $n . ' days are owed.') ?> <a href="/teaching">File <?= $n > 1 ? "$n records" : 'it' ?> now</a></p>
+    <?php endif; ?>
     <form method="post" action="/attendance/clock" class="clock-form"<?= $card['needs_location'] && !$in ? ' data-clock-location' : '' ?>><?= staff_csrf_field($session) ?>
       <input type="hidden" name="kind" value="<?= $in ? 'out' : 'in' ?>">
       <input type="hidden" name="back" value="<?= staff_e($back) ?>">

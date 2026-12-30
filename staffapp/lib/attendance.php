@@ -439,6 +439,7 @@ function staff_att_today(array $session): ?array
         'expected' => (bool) $expected,
         'needs_location' => staff_att_settings()['location_on'] && !array_intersect(STAFF_ATT_EXEMPT_ROLES, $session['roles']),
         'late_after' => staff_att_late_after(),
+        'teaching' => staff_teach_context($emp['id'], $today),
     ];
 }
 
@@ -460,6 +461,11 @@ function staff_att_clock(array $session, string $kind, ?array $reading, ?string 
         }
         if ($row['clock_out']) {
             return ['error' => 'You’ve already clocked out today.'];
+        }
+        // Teachers: past the allowed skips, or on their last school day of the week, the daily
+        // record has to be filed before clocking out.
+        if (!staff_teach_context($emp['id'], $today)['can_skip']) {
+            return ['error' => 'File your teaching record first, then clock out.', 'teaching' => true];
         }
         staff_run('UPDATE attendance SET clock_out = ?, updated_at = ? WHERE id = ?', [staff_now(), staff_now(), $row['id']]);
         staff_audit('attendance.clock_out', $session['user_id'], 'employee', $emp['id']);

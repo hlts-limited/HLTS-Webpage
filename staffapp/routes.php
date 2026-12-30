@@ -329,6 +329,23 @@ function staff_app_routes(): array
         ['POST', "#^/recruitment/interviews/$id/status$#", 'staff_post_rec_interview_status', 'recruitment.write'],
 
         // Tasks: everyone has their own; who can see or change one is checked per task.
+        // Teaching (Stage 9)
+        ['GET', '#^/teaching$#', 'staff_page_teaching', 'attendance.self'],
+        ['POST', '#^/teaching/file$#', 'staff_post_teaching_file', 'attendance.self'],
+        ['GET', '#^/teaching/records$#', 'staff_page_teaching_records', 'timetable.write'],
+        ['GET', "#^/teaching/records/$id$#", 'staff_page_teaching_record', 'attendance.self'],
+        ['GET', '#^/teaching/schools$#', 'staff_page_teaching_schools', 'timetable.write'],
+        ['GET', "#^/teaching/schools/$id$#", 'staff_page_teaching_school', 'timetable.write'],
+        ['POST', "#^/teaching/schools/$id/(term|class|slot|submit|review|plan)$#", 'staff_post_teaching_school', 'timetable.write'],
+        ['POST', "#^/teaching/schools/$id/(class-remove|slot-remove)/$id$#", 'staff_post_teaching_school', 'timetable.write'],
+        ['GET', '#^/teaching/plans$#', 'staff_page_teaching_plans', 'curriculum.manage'],
+        ['POST', '#^/teaching/plans/new$#', 'staff_post_teaching_plan_new', 'curriculum.manage'],
+        ['GET', "#^/teaching/plans/$id$#", 'staff_page_teaching_plan', 'curriculum.manage'],
+        ['POST', "#^/teaching/plans/$id$#", 'staff_post_teaching_plan', 'curriculum.manage'],
+        ['POST', "#^/teaching/plans/$id/(archive|copy)$#", 'staff_post_teaching_plan', 'curriculum.manage'],
+        ['GET', "#^/teaching/class-plans/$id$#", 'staff_page_teaching_class_plan', 'timetable.write'],
+        ['POST', "#^/teaching/class-plans/$id$#", 'staff_post_teaching_class_plan', 'curriculum.manage'],
+
         // Attendance (Stage 9)
         ['GET', '#^/attendance$#', 'staff_page_attendance', 'attendance.self'],
         ['POST', '#^/attendance/clock$#', 'staff_post_attendance_clock', 'attendance.self'],

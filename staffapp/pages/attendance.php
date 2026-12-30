@@ -53,7 +53,7 @@ function staff_post_attendance_clock(array $session): void
 {
     $kind = ($_POST['kind'] ?? '') === 'out' ? 'out' : 'in';
     $r = staff_att_clock($session, $kind, staff_att_reading($_POST), staff_client_ip());
-    $back = ($_POST['back'] ?? '') === '/' ? '/' : '/attendance';
+    $back = !empty($r['teaching']) ? '/teaching' : (($_POST['back'] ?? '') === '/' ? '/' : '/attendance');
     staff_flash($session, $r['ok'] ?? $r['error']);
     staff_redirect($back);
 }

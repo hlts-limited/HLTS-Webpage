@@ -194,7 +194,7 @@ function staff_nav(): array
         ['path' => '/tasks', 'label' => 'Tasks', 'icon' => 'task', 'permission' => 'tasks.self', 'stage' => 8],
         ['path' => '/attendance', 'label' => 'Attendance', 'icon' => 'clock', 'permission' => 'attendance.self', 'stage' => 9, 'ready' => true],
         ['path' => '/kpi', 'label' => 'Staff KPI', 'icon' => 'kpi', 'permission' => 'performance.read', 'stage' => 9],
-        ['path' => '/teaching', 'label' => 'Teaching', 'icon' => 'teach', 'permission' => 'attendance.self', 'stage' => 9],
+        ['path' => '/teaching', 'label' => 'Teaching', 'icon' => 'teach', 'permission' => 'attendance.self', 'stage' => 9, 'ready' => true],
         ['path' => '/messages', 'label' => 'Messages', 'icon' => 'chat', 'permission' => 'messages.use', 'stage' => 2],
     ];
 }

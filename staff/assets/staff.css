@@ -808,3 +808,15 @@ input.tiny-wide { width: 8em; }
 .actions-cell .link { color: var(--text); font-weight: 500; text-decoration: none; }
 .actions-cell .link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .filters .small-btn { align-self: end; min-height: 40px; display: inline-flex; align-items: center; }
+
+/* ---- Stage 9b: teaching ---- */
+.record-form fieldset.lesson { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin: 0 0 12px; display: grid; gap: 10px; min-width: 0; }
+.record-form fieldset.lesson.extra { border-style: dashed; }
+.record-form fieldset.lesson > legend { font-weight: 600; padding: 0 6px; }
+.record-form .day-picks input[type="radio"] { width: auto; flex: none; }
+label.check.topic { display: flex; align-items: flex-start; gap: 8px; font-weight: 400; }
+label.check.topic input { width: auto; flex: none; margin-top: 3px; }
+label.check.topic.sub { padding-left: 24px; }
+textarea.mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; white-space: pre-wrap; }
+.scheme-table td.c-main { min-width: 14em; }
+form.pad h4 { margin: 0 0 4px; }
