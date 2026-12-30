@@ -9,6 +9,7 @@ $rows[] = ['class_id' => '', 'class_name' => '', 'period' => null, 'plan' => [],
 <section class="panel record-form" id="rec-<?= staff_e(str_replace('|', '-', $key)) ?>">
   <div class="panel-head"><h3><?= staff_e(date('l j M', strtotime($f['date']))) ?> · <?= staff_e($f['client_name']) ?></h3>
     <span class="muted small"><?= $f['week'] ? 'Week ' . (int) $f['week'] : 'No term week set' ?><?= $f['last_day'] ? ' · last school day this week' : '' ?></span></div>
+  <?php if (!empty($f['returned'])): ?><p class="alert">Sent back to you: <?= staff_e((string) $f['returned']['note']) ?> Make the changes and file it again.</p><?php endif; ?>
   <?php if ($err): ?><p class="alert" role="alert"><?= staff_e($err) ?></p><?php endif; ?>
   <?php if ($f['last_day']): ?><p class="muted small">It’s your last school day this week: for anything below still not done this week, say why.</p><?php endif; ?>
   <form method="post" action="/teaching/file" class="form"><?= staff_csrf_field($session) ?>
@@ -55,6 +56,6 @@ $rows[] = ['class_id' => '', 'class_name' => '', 'period' => null, 'plan' => [],
     </fieldset>
     <?php endforeach; ?>
     <label>Anything else for your supervisor <span class="muted small">(optional)</span><textarea name="note" rows="2" maxlength="1000"><?= staff_e((string) ($old['note'] ?? '')) ?></textarea></label>
-    <div class="row-buttons"><button class="button" type="submit">File record</button></div>
+    <div class="row-buttons"><button class="button" type="submit"><?= !empty($f['returned']) ? 'File again' : 'File record' ?></button></div>
   </form>
 </section>

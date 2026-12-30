@@ -165,7 +165,7 @@ function staff_posting_add(array $session, array $in): string|array
         return ['error' => 'Tick the days they work there.'];
     }
     $start = trim((string) ($in['start_date'] ?? ''));
-    if (!staff_task_valid_date($start)) {
+    if (!staff_valid_date($start)) {
         return ['error' => 'Enter the start date.'];
     }
     if (staff_value('SELECT 1 FROM postings WHERE employee_id = ? AND client_id = ? AND (end_date IS NULL OR end_date >= ?)', [$emp['id'], $client['id'], $start])) {
@@ -199,7 +199,7 @@ function staff_posting_set_days(array $session, array $p, array $days): ?string
 
 function staff_posting_end(array $session, array $p, string $date, string $reason): ?string
 {
-    if (!staff_task_valid_date($date) || $date < $p['start_date']) {
+    if (!staff_valid_date($date) || $date < $p['start_date']) {
         return 'Enter the last day, on or after the start date.';
     }
     if ($p['end_date'] !== null && $p['end_date'] < staff_fin_today()) {
@@ -571,7 +571,7 @@ function staff_att_correct(array $session, string $employeeId, string $date, str
     if (!$emp) {
         return 'Choose a staff member.';
     }
-    if (!staff_task_valid_date($date) || $date > staff_fin_today()) {
+    if (!staff_valid_date($date) || $date > staff_fin_today()) {
         return 'You can’t record attendance for a future date.';
     }
     if (!isset(STAFF_ATT_STATUS[$status])) {
@@ -811,7 +811,7 @@ function staff_att_holidays(?int $year = null): array
 
 function staff_att_add_holiday(array $session, string $date, string $name): ?string
 {
-    if (!staff_task_valid_date($date)) {
+    if (!staff_valid_date($date)) {
         return 'Enter the date.';
     }
     $name = mb_substr(trim($name), 0, 120);
@@ -921,7 +921,7 @@ function staff_leave_ask(array $session, array $in, ?array $file = null): string
     }
     $from = trim((string) ($in['start_date'] ?? ''));
     $to = trim((string) ($in['end_date'] ?? '')) ?: $from;
-    if (!staff_task_valid_date($from) || !staff_task_valid_date($to)) {
+    if (!staff_valid_date($from) || !staff_valid_date($to)) {
         return ['error' => 'Enter the first and last days.'];
     }
     if ($to < $from) {

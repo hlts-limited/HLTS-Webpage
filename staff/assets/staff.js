@@ -773,3 +773,8 @@
     });
   });
 })();
+
+// Copy-link boxes: select the whole link on focus.
+document.addEventListener('focusin', function (e) {
+  if (e.target.matches && e.target.matches('input.copy-link')) { e.target.select(); }
+});

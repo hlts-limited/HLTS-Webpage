@@ -10,11 +10,11 @@ $notes = staff_all('SELECT * FROM notifications WHERE user_id = ? AND read_at IS
 // Interviews this person sits on: coming up, and ones still waiting for their mark.
 $panel = staff_rec_my_interviews($session['user_id']);
 $panelRows = array_merge(array_map(fn ($i) => $i + ['to_mark' => true], $panel['to_mark']), array_slice($panel['upcoming'], 0, 4));
-// Open tasks given to this person (and their own to-dos), soonest first.
-$myTasks = staff_can($session['roles'], 'tasks.self') ? array_slice(staff_tasks($session, ['view' => 'mine', 'status' => 'open']), 0, 5) : [];
-$taskCounts = $myTasks ? staff_task_counts($session) : null;
 // Clock in from Home: the first thing most staff do each day.
 $card = staff_can($session['roles'], 'attendance.self') ? staff_att_today($session) : null;
+// This month's KPI so far, for teachers and supervisors; and records waiting for review.
+$myKpi = staff_kpi_home($session);
+$toReview = staff_can($session['roles'], 'timetable.write') ? staff_rec_queue_count($session) : 0;
 ob_start();
 ?>
 <section class="hello">
@@ -25,6 +25,26 @@ ob_start();
 
 <?php if ($card && !$card['weekend'] && !$card['holiday']): $back = '/'; ?>
 <div class="grid-2 home-clock"><?php require __DIR__ . '/part-clock-card.php'; ?></div>
+<?php endif; ?>
+
+<?php if ($myKpi || $toReview): ?>
+<div class="grid-2">
+  <?php if ($myKpi): $k = $myKpi['k']; $settings = $myKpi['settings']; ?>
+  <section class="panel home-kpi">
+    <div class="panel-head"><h3>My KPI: <?= staff_e(date('F')) ?></h3><a class="small" href="/kpi">How it’s worked out</a></div>
+    <div class="kpi-head">
+      <div class="kpi-score<?= $k['score'] < $settings['fine_below'] ? ' bad' : ($k['score'] < $settings['fine_below'] + 5 ? ' warn' : '') ?>"><?= rtrim(rtrim(number_format($k['score'], 1), '0'), '.') ?>%</div>
+      <p class="small muted">So far this month. Fined below <?= (int) $settings['fine_below'] ?>%, bonus-eligible above <?= (int) $settings['bonus_above'] ?>%.</p>
+    </div>
+  </section>
+  <?php endif; ?>
+  <?php if ($toReview): ?>
+  <section class="panel">
+    <div class="panel-head"><h3>Teaching records to review</h3><a class="small" href="/teaching/review">Open</a></div>
+    <p><span class="chip warn"><?= (int) $toReview ?> waiting</span> <span class="small muted">Review within 2 working days.</span></p>
+  </section>
+  <?php endif; ?>
+</div>
 <?php endif; ?>
 
 <div class="grid-2">
@@ -62,27 +82,6 @@ ob_start();
     <?php endif; ?>
   </section>
 </div>
-
-<?php if (staff_can($session['roles'], 'tasks.self')): ?>
-<section class="panel">
-  <div class="panel-head"><h3>My tasks<?php if ($taskCounts && $taskCounts['mine_overdue']): ?> <span class="chip warn"><?= (int) $taskCounts['mine_overdue'] ?> overdue</span><?php endif; ?></h3><a class="small" href="/tasks">All tasks</a></div>
-  <?php if (!$myTasks): ?>
-    <p class="muted">Nothing on your list. <a href="/tasks/new?for=me">Add a to-do</a></p>
-  <?php else: ?>
-  <ul class="task-list">
-    <?php foreach ($myTasks as $t): ?>
-    <li>
-      <form method="post" action="/tasks/<?= staff_e($t['id']) ?>/done" class="inline-form"><?= staff_csrf_field($session) ?><input type="hidden" name="back" value="/">
-        <button class="tick" type="submit" aria-label="Mark “<?= staff_e($t['title']) ?>” done"></button></form>
-      <div><a href="/tasks/<?= staff_e($t['id']) ?>"><?= staff_e($t['title']) ?></a>
-        <p class="small muted"><?= staff_e($t['from']) ?><?= $t['status'] === 'blocked' ? ' · stuck' : ($t['progress'] ? ' · ' . (int) $t['progress'] . '%' : '') ?></p></div>
-      <?php require __DIR__ . '/part-task-due.php'; ?>
-    </li>
-    <?php endforeach; ?>
-  </ul>
-  <?php endif; ?>
-</section>
-<?php endif; ?>
 
 <?php if ($panelRows): ?>
 <section class="panel">

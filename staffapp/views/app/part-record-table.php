@@ -1,6 +1,6 @@
 <?php
 /** A list of teaching records. Expects $records and $showWho. */
-$recChip = ['submitted' => ['Filed', ''], 'approved' => ['Approved', ''], 'returned' => ['Returned', ' warn']];
+$recChip = STAFF_REC_STATUS;
 ?>
 <table class="table dense cards">
   <thead><tr><th>Day</th><?php if ($showWho): ?><th>Teacher</th><?php endif; ?><th>School</th><th class="num">Classes</th><th>Status</th></tr></thead>

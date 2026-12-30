@@ -20,7 +20,6 @@ $icons = [
     'hr' => 'M16 11a4 4 0 1 0-8 0M4 21a8 8 0 0 1 16 0',
     'rec' => 'M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM21 21l-6.5-6.5',
     'crm' => 'M4 21V5l8-2 8 2v16M9 21v-5h6v5M8 9h2M14 9h2',
-    'task' => 'M4 6l2 2 4-4M4 14l2 2 4-4M13 6h8M13 14h8',
     'clock' => 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',
     'kpi' => 'M4 19h16M6 16l4-5 3 3 5-7',
     'teach' => 'M3 6l9-3 9 3-9 3zM7 8v6c3 2 7 2 10 0V8',
@@ -62,7 +61,7 @@ $svg = fn (string $key) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d=
 <meta name="robots" content="noindex, nofollow">
 <meta name="csrf" content="<?= staff_e($csrf) ?>">
 <title><?= staff_e($title) ?> · HLTS staff</title>
-<link rel="stylesheet" href="/assets/staff.css?v=29">
+<link rel="stylesheet" href="/assets/staff.css?v=31">
 </head>
 <body class="app">
 <a class="skip" href="#main">Skip to content</a>
@@ -101,6 +100,6 @@ $svg = fn (string $key) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d=
   <?php endforeach; ?>
   <button type="button" aria-controls="side" aria-expanded="false" data-menu><?= $svg('more') ?><span>More</span></button>
 </nav>
-<script src="/assets/staff.js?v=12" defer></script>
+<script src="/assets/staff.js?v=13" defer></script>
 </body>
 </html>

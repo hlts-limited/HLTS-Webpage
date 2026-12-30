@@ -230,9 +230,13 @@ function staff_payslip_pdf(array $it): string
         if ($df['absence']) {
             $row('Absence without permission (' . $days((int) $df['days']['absent']) . ')', (int) $df['absence'], false, true);
         }
+        // Payslips from before Tasks was taken out (Dec 2026) may still carry a missed-task fine.
         if (!empty($df['tasks'])) {
             $n = (int) $df['task_count'];
             $row('Missed tasks (' . $n . ')', (int) $df['tasks'], false, true, implode(', ', (array) $df['task_titles']) . ($n > count((array) $df['task_titles']) ? ' …' : ''));
+        }
+        if (!empty($df['kpi'])) {
+            $row('KPI below the line (' . staff_kpi_period_label((string) $df['kpi_period']) . ': ' . rtrim(rtrim(number_format((float) $df['kpi_score'], 1), '0'), '.') . '%)', (int) $df['kpi'], false, true);
         }
         foreach ($df['by_category'] as $c) {
             $row($c['name'], (int) $c['amount'], false, true);

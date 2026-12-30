@@ -11,6 +11,7 @@ function staff_teach_view(array $session, string $view, string $title, string $t
     staff_app_view($session, $view, $vars + [
         'title' => $title, 'current' => '/teaching', 'tab' => $tab, 'flash' => staff_take_flash($session),
         'plansUser' => staff_teach_plans_user($session),
+        'reviewCount' => staff_can($session['roles'], 'timetable.write') ? staff_rec_queue_count($session) : 0,
     ], $status);
 }
 
@@ -34,7 +35,14 @@ function staff_page_teaching(array $session, array $vars = [], int $status = 200
     $forms = [];
     if ($ctx) {
         foreach ($ctx['owed'] as $o) {
-            $forms[] = staff_teach_form($emp['id'], $ctx, $o['client_id'], $o['date']);
+            $f = staff_teach_form($emp['id'], $ctx, $o['client_id'], $o['date']);
+            // A record sent back: show why, with what was filed before.
+            $back = staff_value("SELECT id FROM teaching_records WHERE employee_id = ? AND client_id = ? AND work_date = ? AND status = 'returned'", [$emp['id'], $o['client_id'], $o['date']]);
+            if ($back) {
+                $rec = staff_teach_record((string) $back);
+                $f['returned'] = ['note' => $rec['review_note'], 'input' => staff_rec_as_input($rec)];
+            }
+            $forms[] = $f;
         }
     }
     staff_teach_view($session, 'teaching', 'Teaching', 'mine', $vars + [
@@ -63,7 +71,10 @@ function staff_page_teaching_record(array $session, string $id): void
         staff_teach_missing($session);
         return;
     }
-    staff_teach_view($session, 'teaching-record', 'Teaching record', $r['employee_user_id'] === $session['user_id'] ? 'mine' : 'records', ['r' => $r]);
+    staff_teach_view($session, 'teaching-record', 'Teaching record', $r['employee_user_id'] === $session['user_id'] ? 'mine' : 'records', [
+        'r' => $r, 'actions' => staff_rec_actions($session, $r),
+        'names' => array_column(staff_all('SELECT id, name FROM users WHERE id IN (?, ?, ?)', [(string) $r['sup_by'], (string) $r['ops_by'], (string) $r['reviewed_by']]), 'name', 'id'),
+    ]);
 }
 
 function staff_page_teaching_records(array $session): void

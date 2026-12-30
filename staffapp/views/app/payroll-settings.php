@@ -99,10 +99,9 @@ require __DIR__ . '/part-payroll-tabs.php';
     <label>Fixed amount (₦) <input name="absence_naira" inputmode="decimal" value="<?= $v('absence_naira') ?>"<?= $dis ?>></label>
   </fieldset>
   <fieldset>
-    <legend>Missed tasks</legend>
-    <label class="check"><input type="checkbox" name="overdue_task_on" value="1"<?= $on('overdue_task_on') ?><?= $dis ?>> Fine each task set by someone else that’s done late or still open after its due date</label>
-    <label>Fine per missed task (₦) <input name="overdue_task_naira" inputmode="decimal" value="<?= $v('overdue_task_naira') ?>"<?= $dis ?>></label>
-    <p class="muted small">Counted in the month the task was due. The CEO or Ops can excuse a deadline on the task, and then there’s no fine.</p>
+    <legend>Staff KPI</legend>
+    <label class="check"><input type="checkbox" name="kpi_fine_on" value="1"<?= $on('kpi_fine_on') ?><?= $dis ?>> Take the KPI fine for last month’s score</label>
+    <p class="muted small">The amount and the line are set by the CEO under Staff KPI → Settings. A month’s score closes on the 8th of the next month, so it’s fined in that month’s payroll.</p>
   </fieldset>
   <label>Most that penalties can take, as % of pay after tax <span class="muted small">(the rest carries to next month)</span><input name="max_penalty_pct" inputmode="decimal" value="<?= $v('max_penalty_pct') ?>"<?= $dis ?>></label>
   <div class="form-row">

@@ -195,3 +195,18 @@ function staff_subnav(string $label, array $items, string $class = ''): string
         . $icon . '<span>' . staff_e($current) . '</span></summary><nav aria-label="' . staff_e($label) . '">' . $links . '</nav></details>'
         . '<nav class="subnav ' . staff_e($class) . '" aria-label="' . staff_e($label) . '">' . $links . '</nav>';
 }
+
+/** A real calendar date written as YYYY-MM-DD. */
+function staff_valid_date(string $d): bool
+{
+    $t = DateTimeImmutable::createFromFormat('!Y-m-d', $d);
+    return $t !== false && $t->format('Y-m-d') === $d;
+}
+
+/** Active staff who can sign in, by name. */
+function staff_active_people(): array
+{
+    return staff_all("SELECT e.id, e.full_name, e.employee_code, e.position, e.user_id FROM employees e
+        JOIN users u ON u.id = e.user_id AND u.active = 1
+        WHERE e.deleted_at IS NULL AND e.active = 1 ORDER BY e.full_name");
+}

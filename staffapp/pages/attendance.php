@@ -23,7 +23,7 @@ function staff_att_back(array $session, string $to, ?string $error, string $ok):
 function staff_att_date_param(string $name, string $default): string
 {
     $d = (string) ($_GET[$name] ?? '');
-    return staff_task_valid_date($d) ? $d : $default;
+    return staff_valid_date($d) ? $d : $default;
 }
 
 function staff_att_month_param(): string
@@ -94,7 +94,7 @@ function staff_post_attendance_close(array $session): void
 {
     $date = (string) ($_POST['date'] ?? '');
     $error = null;
-    if (!staff_task_valid_date($date) || $date >= staff_fin_today()) {
+    if (!staff_valid_date($date) || $date >= staff_fin_today()) {
         $error = 'You can only close a day that has ended.';
     } elseif (staff_att_is_weekend($date) || staff_att_holiday($date)) {
         $error = 'That isn’t a working day.';
@@ -229,7 +229,7 @@ function staff_page_postings(array $session, array $vars = [], int $status = 200
         'show' => $show, 'client' => $client,
         'postings' => staff_postings(['status' => $show, 'client' => $client]),
         'schools' => staff_all("SELECT id, name, kind FROM clients WHERE active = 1 ORDER BY CASE WHEN kind = 'school' THEN 0 ELSE 1 END, name"),
-        'people' => staff_task_people(),
+        'people' => staff_active_people(),
         'canWrite' => staff_can($session['roles'], 'deployments.write'),
         'input' => $vars['input'] ?? ['days' => array_keys(STAFF_ATT_WEEKDAYS), 'role' => 'ict_teacher', 'start_date' => staff_fin_today()],
         'unposted' => staff_all("SELECT e.id, e.full_name FROM employees e JOIN users u ON u.id = e.user_id AND u.active = 1 AND u.role = 'staff'

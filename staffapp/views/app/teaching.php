@@ -16,7 +16,7 @@ require __DIR__ . '/part-teach-tabs.php';
   <?php else: ?>
   <p class="notice"><?= count($forms) ?> record<?= count($forms) === 1 ? '' : 's' ?> to file.
     <?= $ctx['can_skip'] ? 'You can clock out first today, but not with 2 earlier days owed or on your last school day of the week.' : 'File ' . (count($forms) === 1 ? 'it' : 'them') . ' before you clock out.' ?></p>
-  <?php foreach ($forms as $f): $k = $f['client_id'] . '|' . $f['date']; $old = ($errorFor ?? '') === $k ? ($input ?? null) : null; $err = ($errorFor ?? '') === $k ? ($formError ?? null) : null;
+  <?php foreach ($forms as $f): $k = $f['client_id'] . '|' . $f['date']; $old = ($errorFor ?? '') === $k ? ($input ?? null) : ($f['returned']['input'] ?? null); $err = ($errorFor ?? '') === $k ? ($formError ?? null) : null;
     require __DIR__ . '/part-record-form.php'; endforeach; ?>
   <?php endif; ?>
 

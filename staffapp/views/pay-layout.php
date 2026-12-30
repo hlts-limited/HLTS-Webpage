@@ -10,13 +10,13 @@ $org = (string) config('site_name', 'HLTS Limited');
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="same-origin">
 <title><?= staff_e($title) ?> · <?= staff_e($org) ?></title>
-<link rel="stylesheet" href="/assets/staff.css?v=29">
+<link rel="stylesheet" href="/assets/staff.css?v=31">
 </head>
 <body>
 <main class="card wide pay-page">
 <div class="brand"><span class="mark" aria-hidden="true">H</span> <?= staff_e($org) ?></div>
 <?= $body ?>
-<p class="muted small pay-foot">Questions about this invoice? Reply to the email it came with, or contact us through <a href="https://hltsltd.com/contact">hltsltd.com</a>.</p>
+<p class="muted small pay-foot"><?= $foot ?? 'Questions about this invoice? Reply to the email it came with, or contact us through <a href="https://hltsltd.com/contact">hltsltd.com</a>.' ?></p>
 </main>
 </body>
 </html>

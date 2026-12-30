@@ -55,6 +55,8 @@ function staff_dispatch(string $method, string $path): void
         return;
     }
     foreach ([
+        ['GET', "#^/confirm/$token$#", 'staff_page_school_confirm'],
+        ['POST', "#^/confirm/$token$#", 'staff_post_school_confirm'],
         ['GET', "#^/pay/$token$#", 'staff_page_pay'],
         ['GET', "#^/pay/$token/pdf$#", 'staff_get_pay_pdf'],
         ['POST', "#^/pay/$token/checkout$#", 'staff_post_pay_checkout'],
@@ -327,8 +329,21 @@ function staff_app_routes(): array
         ['GET', "#^/recruitment/interviews/$id/cv$#", 'staff_get_rec_interview_cv', null],
         ['POST', "#^/recruitment/interviews/$id/score$#", 'staff_post_rec_interview_score', null],
         ['POST', "#^/recruitment/interviews/$id/status$#", 'staff_post_rec_interview_status', 'recruitment.write'],
+        // Staff KPI (Stage 9c)
+        ['GET', '#^/kpi$#', 'staff_page_kpi', 'performance.read'],
+        ['GET', '#^/kpi/staff$#', 'staff_page_kpi_staff', 'curriculum.manage'],
+        ['GET', "#^/kpi/people/$id$#", 'staff_page_kpi_person', 'curriculum.manage'],
+        ['GET', '#^/kpi/settings$#', 'staff_page_kpi_settings', 'settings.manage'],
+        ['POST', '#^/kpi/settings$#', 'staff_post_kpi_settings', 'settings.manage'],
+        ['GET', '#^/kpi/spot-checks$#', 'staff_page_kpi_spot', 'curriculum.manage'],
+        ['POST', '#^/kpi/spot-checks/(record|repick)$#', 'staff_post_kpi_spot', 'curriculum.manage'],
+        ['GET', '#^/kpi/schools$#', 'staff_page_kpi_schools', 'curriculum.manage'],
+        ['POST', "#^/kpi/schools/$id/link$#", 'staff_post_kpi_school_link', 'curriculum.manage'],
+        ['GET', '#^/teaching/review$#', 'staff_page_teaching_review', 'timetable.write'],
+        ['POST', "#^/teaching/records/$id/(approve|return|escalate|uphold)$#", 'staff_post_teaching_review', 'attendance.self'],
+        ['GET', '#^/teaching/weeks$#', 'staff_page_teaching_weeks', 'timetable.write'],
+        ['POST', "#^/teaching/weeks/$id$#", 'staff_post_teaching_week', 'timetable.write'],
 
-        // Tasks: everyone has their own; who can see or change one is checked per task.
         // Teaching (Stage 9)
         ['GET', '#^/teaching$#', 'staff_page_teaching', 'attendance.self'],
         ['POST', '#^/teaching/file$#', 'staff_post_teaching_file', 'attendance.self'],
@@ -373,19 +388,6 @@ function staff_app_routes(): array
         ['POST', '#^/attendance/holidays/fixed$#', 'staff_post_att_holiday_fixed', 'attendance.edit'],
         ['POST', "#^/attendance/holidays/$id/remove$#", 'staff_post_att_holiday_remove', 'attendance.edit'],
 
-        ['GET', '#^/tasks$#', 'staff_page_tasks', 'tasks.self'],
-        ['GET', '#^/tasks/set$#', 'staff_page_tasks_set', 'tasks.assign'],
-        ['GET', '#^/tasks/all$#', 'staff_page_tasks_all', 'tasks.readAll'],
-        ['GET', '#^/tasks/new$#', 'staff_page_task_new', 'tasks.self'],
-        ['POST', '#^/tasks/new$#', 'staff_post_task_new', 'tasks.self'],
-        ['GET', '#^/tasks/repeating$#', 'staff_page_task_series_list', 'tasks.assign'],
-        ['GET', '#^/tasks/repeating/new$#', 'staff_page_task_series_new', 'tasks.assign'],
-        ['POST', '#^/tasks/repeating/new$#', 'staff_post_task_series_new', 'tasks.assign'],
-        ['GET', "#^/tasks/repeating/$id$#", 'staff_page_task_series', 'tasks.assign'],
-        ['POST', "#^/tasks/repeating/$id$#", 'staff_post_task_series', 'tasks.assign'],
-        ['GET', "#^/tasks/$id$#", 'staff_page_task', 'tasks.self'],
-        ['POST', "#^/tasks/$id/done$#", 'staff_post_task_done', 'tasks.self'],
-        ['POST', "#^/tasks/$id/(progress|note|edit|cancel|reopen|excuse|delete)$#", 'staff_post_task_action', 'tasks.self'],
 
         ['GET', '#^/messages$#', 'staff_page_messages', 'messages.use'],
         ['GET', '#^/messages/new$#', 'staff_page_messages_new', 'messages.use'],

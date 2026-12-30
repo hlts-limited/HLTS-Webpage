@@ -56,7 +56,7 @@ function staff_teach_term_week(string $date, string $resumesOn, array $breakWeek
 
 function staff_teach_breaks(?string $list): array
 {
-    return array_values(array_filter(array_map('trim', explode(',', (string) $list)), 'staff_task_valid_date'));
+    return array_values(array_filter(array_map('trim', explode(',', (string) $list)), 'staff_valid_date'));
 }
 
 /** The term running on a date. */
@@ -315,7 +315,7 @@ function staff_teach_school_term_save(array $session, string $clientId, string $
     if (!$term) {
         return 'That term no longer exists.';
     }
-    if (!staff_task_valid_date($resumes)) {
+    if (!staff_valid_date($resumes)) {
         return 'Enter the date the school resumes.';
     }
     if ($resumes > $term['end_date']) {
@@ -326,7 +326,7 @@ function staff_teach_school_term_save(array $session, string $clientId, string $
         if ($b === '') {
             continue;
         }
-        if (!staff_task_valid_date($b)) {
+        if (!staff_valid_date($b)) {
             return 'Break weeks are dates like 2027-02-15, separated by commas.';
         }
         if ($b > $resumes) {
@@ -581,6 +581,13 @@ function staff_teach_school_plans(string $clientId, string $termId): array
     return $out;
 }
 
+/** The working day n working days after a date (weekends and public holidays skipped). */
+function staff_teach_due_after(string $date, int $n): string
+{
+    $days = staff_att_working_days(date('Y-m-d', strtotime("$date +1 day")), date('Y-m-d', strtotime("$date +" . ($n * 3 + 14) . ' days')));
+    return $days[$n - 1] ?? date('Y-m-d', strtotime("$date +$n days"));
+}
+
 // ---- Daily records: what's owed --------------------------------------------------------------------------
 
 /** Weekly items a class needs: always an assignment and marked notes; a practical and project when planned. */
@@ -609,49 +616,98 @@ function staff_teach_is_last_day(string $date, array $weekdays): bool
     return array_search($wd, $order, true) >= max(array_map(fn ($w) => array_search($w, $order, true), $weekdays));
 }
 
+/** A teacher's timetable at schools where daily records have started. */
+function staff_teach_slots_for(string $employeeId): array
+{
+    return staff_all('SELECT s.*, k.name AS class_name, c.name AS client_name, r.records_from FROM timetable_slots s
+        JOIN school_classes k ON k.id = s.class_id AND k.active = 1 JOIN clients c ON c.id = s.client_id
+        JOIN timetable_reviews r ON r.client_id = s.client_id AND r.records_from IS NOT NULL WHERE s.employee_id = ?', [$employeeId]);
+}
+
 /**
- * A teacher's timetable at schools where daily records have started, and what they owe.
- * Returns schools, weekdays, owed [[client_id, date]], owed_before, today_owed, last_day, can_skip, term.
+ * Days a record is due between two dates, filed or not: timetabled there, records started, clocked
+ * in, inside the school's term and not in one of its break weeks. Returns [[client_id, date]].
+ */
+function staff_teach_due_days(string $employeeId, string $from, string $to, ?array $slots = null): array
+{
+    $slots ??= staff_teach_slots_for($employeeId);
+    if (!$slots || $from > $to) {
+        return [];
+    }
+    $schools = [];
+    foreach ($slots as $s) {
+        $schools[$s['client_id']]['records_from'] = $s['records_from'];
+        $schools[$s['client_id']]['weekdays'][$s['weekday']] = true;
+    }
+    $clocked = array_fill_keys(array_column(staff_all('SELECT work_date FROM attendance WHERE employee_id = ? AND work_date >= ? AND work_date <= ? AND clock_in IS NOT NULL', [$employeeId, $from, $to]), 'work_date'), true);
+    $terms = staff_all('SELECT * FROM academic_terms WHERE end_date >= ? AND start_date <= ? ORDER BY start_date', [$from, $to]);
+    $schoolTerms = [];
+    $out = [];
+    for ($d = $from; $d <= $to; $d = date('Y-m-d', strtotime("$d +1 day"))) {
+        if (!isset($clocked[$d])) {
+            continue;
+        }
+        $term = null;
+        foreach ($terms as $t) {
+            if ($t['start_date'] <= $d && $t['end_date'] >= $d) {
+                $term = $t;
+            }
+        }
+        foreach ($schools as $id => $sc) {
+            if ($d < $sc['records_from'] || !isset($sc['weekdays'][staff_att_weekday($d)])) {
+                continue;
+            }
+            if ($term) {
+                $key = $id . '|' . $term['id'];
+                $schoolTerms[$key] ??= staff_teach_school_term($id, $term['id']) ?? false;
+                $st = $schoolTerms[$key];
+                if ($d < $term['start_date'] || ($st && ($d < $st['resumes_on'] || in_array(staff_teach_monday($d), staff_teach_breaks($st['break_weeks']), true)))) {
+                    continue;
+                }
+            }
+            $out[] = ['client_id' => $id, 'date' => $d];
+        }
+    }
+    return $out;
+}
+
+/**
+ * A teacher's timetable at schools where daily records have started, and what they owe (a record
+ * sent back to them is owed again). Returns schools, weekdays, owed [[client_id, date]],
+ * owed_before, today_owed, last_day, can_skip, term.
  */
 function staff_teach_context(string $employeeId, ?string $today = null): array
 {
     $today ??= staff_fin_today();
-    $slots = staff_all('SELECT s.*, k.name AS class_name, c.name AS client_name, r.records_from FROM timetable_slots s
-        JOIN school_classes k ON k.id = s.class_id AND k.active = 1 JOIN clients c ON c.id = s.client_id
-        JOIN timetable_reviews r ON r.client_id = s.client_id AND r.records_from IS NOT NULL WHERE s.employee_id = ?', [$employeeId]);
+    $slots = staff_teach_slots_for($employeeId);
     $empty = ['slots' => $slots, 'schools' => [], 'weekdays' => [], 'owed' => [], 'owed_before' => 0, 'today_owed' => false, 'last_day' => false, 'can_skip' => true, 'term' => null];
     if (!$slots) {
         return $empty;
     }
     $term = staff_teach_term_on($today);
     $earliest = date('Y-m-d', strtotime($today . ' -' . (STAFF_TEACH_LOOKBACK_DAYS - 1) . ' days'));
-    $clocked = array_fill_keys(array_column(staff_all('SELECT work_date FROM attendance WHERE employee_id = ? AND work_date >= ? AND clock_in IS NOT NULL', [$employeeId, $earliest]), 'work_date'), true);
     $filed = [];
-    foreach (staff_all('SELECT client_id, work_date FROM teaching_records WHERE employee_id = ? AND work_date >= ?', [$employeeId, $earliest]) as $f) {
+    foreach (staff_all("SELECT client_id, work_date FROM teaching_records WHERE employee_id = ? AND work_date >= ? AND status <> 'returned'", [$employeeId, $earliest]) as $f) {
         $filed[$f['client_id']][$f['work_date']] = true;
     }
     $schools = [];
     foreach ($slots as $s) {
-        $schools[$s['client_id']] ??= ['id' => $s['client_id'], 'name' => $s['client_name'], 'records_from' => $s['records_from'], 'weekdays' => []];
+        $schools[$s['client_id']] ??= ['id' => $s['client_id'], 'name' => $s['client_name'], 'records_from' => $s['records_from'], 'weekdays' => [], 'owed' => []];
         $schools[$s['client_id']]['weekdays'][$s['weekday']] = true;
     }
-    $owed = [];
     foreach ($schools as $id => &$sc) {
         $st = $term ? staff_teach_school_term($id, $term['id']) : null;
         $sc['resumes_on'] = $st['resumes_on'] ?? null;
         $sc['breaks'] = staff_teach_breaks($st['break_weeks'] ?? null);
-        $breaks = array_fill_keys($sc['breaks'], true);
-        $from = max($sc['records_from'], (string) ($st['resumes_on'] ?? ''), $earliest, (string) ($term['start_date'] ?? ''));
-        $sc['owed'] = [];
-        for ($d = $from; $d <= $today; $d = date('Y-m-d', strtotime("$d +1 day"))) {
-            if (isset($sc['weekdays'][staff_att_weekday($d)]) && !isset($breaks[staff_teach_monday($d)]) && isset($clocked[$d]) && !isset($filed[$id][$d])) {
-                $sc['owed'][] = $d;
-                $owed[] = ['client_id' => $id, 'date' => $d];
-            }
-        }
     }
     unset($sc);
-    usort($owed, fn ($a, $b) => strcmp($a['date'], $b['date']));
+    $owed = [];
+    foreach (staff_teach_due_days($employeeId, $earliest, $today, $slots) as $o) {
+        if (!isset($filed[$o['client_id']][$o['date']])) {
+            $owed[] = $o;
+            $schools[$o['client_id']]['owed'][] = $o['date'];
+        }
+    }
     $weekdays = [];
     foreach ($schools as $sc) {
         $weekdays += $sc['weekdays'];
@@ -799,12 +855,22 @@ function staff_teach_file(array $session, string $clientId, string $date, array 
     if ($errors) {
         return ['error' => implode(' ', array_slice($errors, 0, 4)) . (count($errors) > 4 ? ' (and ' . (count($errors) - 4) . ' more)' : '')];
     }
-    $id = staff_uuid();
+    $returned = staff_one("SELECT * FROM teaching_records WHERE employee_id = ? AND client_id = ? AND work_date = ? AND status = 'returned'", [$emp['id'], $clientId, $date]);
+    $id = $returned['id'] ?? staff_uuid();
+    $note = mb_substr(trim((string) ($in['note'] ?? '')), 0, 1000) ?: null;
     staff_db()->beginTransaction();
     try {
-        staff_insert('teaching_records', ['id' => $id, 'employee_id' => $emp['id'], 'client_id' => $clientId, 'work_date' => $date, 'late' => $date < $today ? 1 : 0,
-            'note' => mb_substr(trim((string) ($in['note'] ?? '')), 0, 1000) ?: null, 'status' => 'submitted', 'filed_by' => $session['user_id'],
-            'created_at' => staff_now(), 'updated_at' => staff_now()]);
+        if ($returned) {
+            // Sent back for changes: the same record, filed again and back with the supervisor.
+            staff_run('DELETE FROM teaching_lessons WHERE record_id = ?', [$id]);
+            staff_run("UPDATE teaching_records SET note = ?, status = 'submitted', sup_due = ?, sup_by = NULL, sup_at = NULL, sup_reminded = 0,
+                ops_due = NULL, ops_by = NULL, ops_at = NULL, filed_by = ?, updated_at = ? WHERE id = ?",
+                [$note, staff_teach_due_after($today, 2), $session['user_id'], staff_now(), $id]);
+        } else {
+            staff_insert('teaching_records', ['id' => $id, 'employee_id' => $emp['id'], 'client_id' => $clientId, 'work_date' => $date, 'late' => $date < $today ? 1 : 0,
+                'note' => $note, 'status' => 'submitted', 'sup_due' => staff_teach_due_after($today, 2), 'filed_by' => $session['user_id'],
+                'created_at' => staff_now(), 'updated_at' => staff_now()]);
+        }
         foreach ($lessons as $l) {
             staff_insert('teaching_lessons', ['id' => staff_uuid(), 'record_id' => $id, 'class_id' => $l['class_id'], 'scheduled' => $l['scheduled'] ? 1 : 0,
                 'period' => $l['period'], 'taught' => $l['taught'] ? 1 : 0, 'reason' => $l['reason'] ?: null,
@@ -816,7 +882,10 @@ function staff_teach_file(array $session, string $clientId, string $date, array 
         staff_db()->rollBack();
         throw $e;
     }
-    staff_audit('teaching.record_filed', $session['user_id'], 'employee', $emp['id'], ['client' => $clientId, 'date' => $date]);
+    staff_audit($returned ? 'teaching.record_refiled' : 'teaching.record_filed', $session['user_id'], 'employee', $emp['id'], ['client' => $clientId, 'date' => $date]);
+    if ($returned && $returned['sup_by']) {
+        staff_notify([$returned['sup_by']], 'Teaching record filed again', $session['user']['name'] . ' made the changes to ' . date('D j M', strtotime($date)) . '.', '/teaching/records/' . $id);
+    }
     return $id;
 }
 

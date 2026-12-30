@@ -68,8 +68,6 @@ function staff_permissions(): array
         'attendance.clockFor' => ['ceo', 'ops_manager'],
         'leave.request' => $all,
         'leave.decide' => ['ceo', 'welfare_hr', 'ops_manager'],
-        'tasks.assign' => ['ceo', 'ops_manager', 'supervisor', 'welfare_hr'],
-        'tasks.readAll' => ['ceo', 'ops_manager'],
         'issues.manage' => ['ceo', 'ops_manager'],
         'finance.read' => ['ceo', 'finance_officer'],
         'finance.write' => ['ceo', 'finance_officer'],
@@ -122,7 +120,6 @@ function staff_permissions(): array
         'messages.use' => $all,
         // Opening someone else's chat during a formal investigation (logged, the chat is told).
         'messages.investigate' => ['ceo'],
-        'tasks.self' => $all,
         // Expense claims (stage 5): anyone asks; someone else approves; Finance pays.
         'expenses.request' => $all,
         'expenses.approve' => ['ceo', 'finance_officer'],
@@ -191,16 +188,15 @@ function staff_nav(): array
         ['path' => '/hr', 'label' => 'HR', 'icon' => 'hr', 'permission' => 'employees.read', 'stage' => 2],
         ['path' => '/recruitment', 'label' => 'Recruitment', 'icon' => 'rec', 'permission' => 'recruitment.read', 'stage' => 7],
         ['path' => '/clients', 'label' => 'Clients', 'icon' => 'crm', 'permission' => 'crm.read', 'stage' => 6],
-        ['path' => '/tasks', 'label' => 'Tasks', 'icon' => 'task', 'permission' => 'tasks.self', 'stage' => 8],
         ['path' => '/attendance', 'label' => 'Attendance', 'icon' => 'clock', 'permission' => 'attendance.self', 'stage' => 9, 'ready' => true],
-        ['path' => '/kpi', 'label' => 'Staff KPI', 'icon' => 'kpi', 'permission' => 'performance.read', 'stage' => 9],
+        ['path' => '/kpi', 'label' => 'Staff KPI', 'icon' => 'kpi', 'permission' => 'performance.read', 'stage' => 9, 'ready' => true],
         ['path' => '/teaching', 'label' => 'Teaching', 'icon' => 'teach', 'permission' => 'attendance.self', 'stage' => 9, 'ready' => true],
         ['path' => '/messages', 'label' => 'Messages', 'icon' => 'chat', 'permission' => 'messages.use', 'stage' => 2],
     ];
 }
 
 /** The highest build stage that's live: menu items from later stages show "coming soon". */
-const STAFF_BUILT_STAGE = 8;
+const STAFF_BUILT_STAGE = 9;
 
 /** The menu entries these roles may open. */
 function staff_nav_for(array $roles): array
