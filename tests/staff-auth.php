@@ -75,7 +75,7 @@ check('staff cannot read payroll', !staff_can(['staff'], 'payroll.read'));
 check('an extra role grants its permissions', staff_can(['staff', 'community_leader'], 'website.community'));
 check('unknown permission grants nothing', !staff_can(['ceo'], 'no.such.thing'));
 check('CEO, Finance and Welfare need 2-step codes', staff_needs_two_factor(['finance_officer']) && staff_needs_two_factor(['staff', 'welfare_hr']) && !staff_needs_two_factor(['ops_manager']));
-same('staff menu', array_column(staff_nav_for(['staff']), 'label'), ['Home', 'Tasks', 'Staff KPI', 'Teaching', 'Messages']);
+same('staff menu', array_column(staff_nav_for(['staff']), 'label'), ['Home', 'Tasks', 'Attendance', 'Staff KPI', 'Teaching', 'Messages']);
 check('CEO sees every menu item', count(staff_nav_for(['ceo'])) === count(staff_nav()));
 same('school contact sees Home only', array_column(staff_nav_for(['school_contact']), 'label'), ['Home']);
 check('Welfare cannot reset the CEO password', !staff_can_reset_password_of(['welfare_hr'], ['ceo'], false));

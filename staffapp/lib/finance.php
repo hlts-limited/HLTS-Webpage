@@ -882,6 +882,7 @@ function staff_daily_jobs(bool $force = false): ?array
         $r['crm'] = staff_crm_daily($today);
         $r['recruitment'] = staff_rec_daily($today);
         $r['tasks'] = staff_task_daily($today);
+        $r['attendance'] = staff_att_daily($today);
         return $r;
     } catch (Throwable $e) {
         error_log('[staff daily] ' . $e->getMessage());

@@ -88,6 +88,7 @@ require __DIR__ . '/part-payroll-tabs.php';
 <section class="panel">
   <h3>Penalties and bonuses</h3>
   <div class="form-row">
+    <label>Work starts at <input name="work_start" type="time" value="<?= $v('work_start') ?>"<?= $dis ?>></label>
     <label>Lateness per day (₦) <input name="late_naira" inputmode="decimal" value="<?= $v('late_naira') ?>"<?= $dis ?>></label>
     <label>Grace before late (minutes) <input name="late_grace_minutes" inputmode="numeric" value="<?= $v('late_grace_minutes') ?>"<?= $dis ?>></label>
   </div>

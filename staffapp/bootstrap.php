@@ -47,6 +47,7 @@ require_once __DIR__ . '/lib/crm-prices.php';
 require_once __DIR__ . '/lib/website-intake.php';
 require_once __DIR__ . '/lib/recruitment.php';
 require_once __DIR__ . '/lib/tasks.php';
+require_once __DIR__ . '/lib/attendance.php';
 require_once __DIR__ . '/lib/hr.php';
 require_once __DIR__ . '/lib/messages.php';
 require_once __DIR__ . '/routes.php';
@@ -59,6 +60,7 @@ require_once __DIR__ . '/pages/finance.php';
 require_once __DIR__ . '/pages/crm.php';
 require_once __DIR__ . '/pages/recruitment.php';
 require_once __DIR__ . '/pages/tasks.php';
+require_once __DIR__ . '/pages/attendance.php';
 
 date_default_timezone_set((string) config('timezone', 'Africa/Lagos'));
 

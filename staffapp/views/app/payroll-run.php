@@ -97,7 +97,19 @@ require __DIR__ . '/part-payroll-tabs.php';
 <?php if ($open && $canPrepare && $people): ?>
 <section class="panel flush" id="days">
   <div class="panel-head pad"><h3>Late and absent days</h3><span class="muted small"><?= $workingDays ?> working days · late ₦<?= number_format((int) $rates['late_naira']) ?>/day · absent <?= $rates['absence_rule'] === 'fixed' ? '₦' . number_format((int) $rates['absence_naira']) . '/day' : 'a day’s pay' ?></span></div>
-  <p class="muted small pad-x">Typed in for now. Clock-in records fill these in once attendance is built.</p>
+  <?php if (!empty($daysFromRegister)): ?>
+  <p class="muted small pad-x">From the <a href="/attendance/register">attendance register</a> (late = after <?= staff_e(staff_att_late_after($rates)) ?>). Days on approved leave or public holidays don’t count. Correct a day in the register, then calculate stage 3 again.</p>
+  <table class="table dense days-table">
+    <thead><tr><th>Name</th><th class="num">Late days</th><th class="num">Absent days</th></tr></thead>
+    <tbody>
+    <?php foreach ($people as $p): $dd = $days[$p['id']] ?? null; ?>
+      <tr><td><a href="/attendance/people/<?= staff_e($p['id']) ?>?month=<?= $run['period'] ?>"><?= staff_e($p['name']) ?></a></td>
+        <td class="num"><?= (int) ($dd['late_days'] ?? 0) ?></td><td class="num"><?= (int) ($dd['absent_days'] ?? 0) ?></td></tr>
+    <?php endforeach; ?>
+    </tbody>
+  </table>
+  <?php else: ?>
+  <p class="muted small pad-x">Nobody clocked in this month, so type the days in. Once staff clock in, the attendance register fills these in.</p>
   <form method="post" action="/payroll/<?= $run['period'] ?>/days"><?= staff_csrf_field($session) ?>
   <table class="table dense days-table">
     <thead><tr><th>Name</th><th class="num">Late days</th><th class="num">Absent days</th></tr></thead>
@@ -111,6 +123,7 @@ require __DIR__ . '/part-payroll-tabs.php';
   </table>
   <div class="row-buttons pad"><button class="button secondary" type="submit">Save days</button></div>
   </form>
+  <?php endif; ?>
 </section>
 <?php endif; ?>
 

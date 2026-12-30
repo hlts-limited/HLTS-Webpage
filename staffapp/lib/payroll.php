@@ -42,7 +42,8 @@ function staff_payroll_default_rates(): array
         'rent_relief_pct' => 20.0, 'rent_relief_cap_naira' => 500000,
         // Annual taxable income, Nigeria Tax Act 2025: [up to ₦ (null = no limit), rate %].
         'tax_bands' => [[800000, 0.0], [3000000, 15.0], [12000000, 18.0], [25000000, 21.0], [50000000, 23.0], [null, 25.0]],
-        'late_naira' => 2000, 'late_grace_minutes' => 10,
+        // Clock-ins after work_start plus the grace minutes count as late (from the attendance register).
+        'work_start' => '07:45', 'late_naira' => 2000, 'late_grace_minutes' => 10,
         // 'day_pay': a day's pay (salary ÷ working days in the month) per day. 'fixed': absence_naira per day.
         'absence_rule' => 'day_pay', 'absence_naira' => 0,
         // Each task set by someone else that was missed (done late or still open), as in the old app.
@@ -139,6 +140,11 @@ function staff_payroll_save_rates(array $session, array $in): ?string
         return 'The grace period is a number of minutes (0 to 99).';
     }
     $r['late_grace_minutes'] = (int) $grace;
+    $start = trim((string) ($in['work_start'] ?? '07:45'));
+    if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $start)) {
+        return 'Enter the time work starts, like 07:45.';
+    }
+    $r['work_start'] = $start;
     $r['absence_rule'] = ($in['absence_rule'] ?? '') === 'fixed' ? 'fixed' : 'day_pay';
 
     // Tax bands: each ends above the one before; the last has no limit.
@@ -535,9 +541,7 @@ function staff_payroll_compute(array $run, array $rates, int $stage): array
     $days = [];
     $adjustments = [];
     if ($stage >= 3) {
-        foreach (staff_all('SELECT * FROM payroll_days WHERE period = ?', [$period]) as $d) {
-            $days[$d['employee_id']] = $d;
-        }
+        $days = staff_payroll_days($period);
         foreach (staff_all('SELECT * FROM payroll_adjustments WHERE period = ? ORDER BY created_at', [$period]) as $a) {
             $adjustments[$a['employee_id']][] = $a;
         }
@@ -761,12 +765,38 @@ function staff_payroll_stage_shown(array $run): int
 
 // ---- Days, adjustments, per-person details ------------------------------------------------------------
 
-/** Late and absent days for a month: [employee_id => [late, absent]]. */
+/**
+ * Where a month's late and absent days come from: the attendance register once anyone has clocked
+ * in that month, otherwise the days typed in on the payroll page (months before attendance began).
+ */
+function staff_payroll_days_from_register(string $period): bool
+{
+    return (bool) staff_value('SELECT 1 FROM attendance WHERE work_date BETWEEN ? AND ? AND clock_in IS NOT NULL LIMIT 1',
+        [$period . '-01', date('Y-m-t', strtotime($period . '-01'))]);
+}
+
+/** Late and absent days for a month: [employee_id => ['late_days' => n, 'absent_days' => n]]. */
+function staff_payroll_days(string $period): array
+{
+    if (staff_payroll_days_from_register($period)) {
+        return staff_att_days_for_payroll($period);
+    }
+    $days = [];
+    foreach (staff_all('SELECT * FROM payroll_days WHERE period = ?', [$period]) as $d) {
+        $days[$d['employee_id']] = $d;
+    }
+    return $days;
+}
+
+/** Late and absent days for a month typed in by hand: [employee_id => [late, absent]]. */
 function staff_payroll_save_days(array $session, string $period, array $late, array $absent): ?string
 {
     $run = staff_payroll_run($period);
     if ($run && !in_array($run['status'], STAFF_PAYROLL_OPEN, true)) {
         return 'This month is approved. Enter changes for next month.';
+    }
+    if (staff_payroll_days_from_register($period)) {
+        return 'This month’s days come from the attendance register. Correct them there.';
     }
     $max = (int) (new DateTimeImmutable($period . '-01'))->format('t');
     $changed = false;

@@ -179,7 +179,7 @@ function staff_can_reset_password_of(array $actor, array $target, bool $sameUser
 
 /**
  * The side menu, in the order of the approved design. `stage` is the build stage that brings the
- * page; until then it opens a "coming soon" page.
+ * page; until then it opens a "coming soon" page. `ready` marks a page live before its whole stage is.
  */
 function staff_nav(): array
 {
@@ -192,6 +192,7 @@ function staff_nav(): array
         ['path' => '/recruitment', 'label' => 'Recruitment', 'icon' => 'rec', 'permission' => 'recruitment.read', 'stage' => 7],
         ['path' => '/clients', 'label' => 'Clients', 'icon' => 'crm', 'permission' => 'crm.read', 'stage' => 6],
         ['path' => '/tasks', 'label' => 'Tasks', 'icon' => 'task', 'permission' => 'tasks.self', 'stage' => 8],
+        ['path' => '/attendance', 'label' => 'Attendance', 'icon' => 'clock', 'permission' => 'attendance.self', 'stage' => 9, 'ready' => true],
         ['path' => '/kpi', 'label' => 'Staff KPI', 'icon' => 'kpi', 'permission' => 'performance.read', 'stage' => 9],
         ['path' => '/teaching', 'label' => 'Teaching', 'icon' => 'teach', 'permission' => 'attendance.self', 'stage' => 9],
         ['path' => '/messages', 'label' => 'Messages', 'icon' => 'chat', 'permission' => 'messages.use', 'stage' => 2],

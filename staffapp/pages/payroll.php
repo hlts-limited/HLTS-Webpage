@@ -74,10 +74,7 @@ function staff_page_payroll_run(array $session, string $period, array $vars = []
             $people[] = ['id' => $e['id'], 'name' => $e['full_name'], 'code' => $e['employee_code']];
         }
     }
-    $days = [];
-    foreach (staff_all('SELECT * FROM payroll_days WHERE period = ?', [$period]) as $d) {
-        $days[$d['employee_id']] = $d;
-    }
+    $days = staff_payroll_days($period);
     $names = [];
     foreach (staff_all('SELECT id, name FROM users') as $u) {
         $names[$u['id']] = $u['name'];
@@ -91,6 +88,7 @@ function staff_page_payroll_run(array $session, string $period, array $vars = []
         'adjustments' => staff_payroll_adjustments($period),
         'people' => $people,
         'days' => $days,
+        'daysFromRegister' => staff_payroll_days_from_register($period),
         'names' => $names,
         'prevNet' => $prev ? staff_payroll_totals(staff_payroll_items($prev['id']))['net_payable'] : null,
         'prevPeriod' => $prev['period'] ?? null,

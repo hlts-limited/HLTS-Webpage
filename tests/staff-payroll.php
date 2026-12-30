@@ -151,11 +151,12 @@ $form = function (array $change = []) use ($rates): array {
     foreach (['pension_on', 'nhf_on', 'nsitf_on', 'itf_on', 'paye_on', 'overdue_task_on'] as $k) {
         $f[$k] = '1';
     }
-    $f += ['statutory_base' => 'components', 'rent_relief_cap_naira' => '500000', 'late_naira' => '2000', 'absence_naira' => '0', 'overdue_task_naira' => '4000', 'late_grace_minutes' => '10',
+    $f += ['statutory_base' => 'components', 'rent_relief_cap_naira' => '500000', 'late_naira' => '2000', 'absence_naira' => '0', 'overdue_task_naira' => '4000', 'late_grace_minutes' => '10', 'work_start' => '07:45',
         'absence_rule' => 'day_pay', 'band_to' => ['800000', '3000000', '12000000', '25000000', '50000000', ''], 'band_rate' => ['0', '15', '18', '21', '23', '25'],
         'penalty_categories' => "KPI fine\nLost or damaged item\nOther", 'bonus_types' => "Performance\n13th month"];
     return array_replace($f, $change);
 };
+same('the start time is checked', staff_payroll_save_rates($ceo, $form(['work_start' => '7.45'])), 'Enter the time work starts, like 07:45.');
 check('shares must add up to 100', str_contains((string) staff_payroll_save_rates($ceo, $form(['comp_share' => ['50', '25', '15', '5']])), '100%'));
 check('bands must rise', str_contains((string) staff_payroll_save_rates($ceo, $form(['band_to' => ['800000', '700000', '', '', '', ''], 'band_rate' => ['0', '15', '25', '', '', '']])), 'above'));
 check('last band has no limit', str_contains((string) staff_payroll_save_rates($ceo, $form(['band_to' => ['800000', '3000000', '', '', '', ''], 'band_rate' => ['0', '15', '', '', '', '']])), 'last tax band'));

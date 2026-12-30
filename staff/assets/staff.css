@@ -764,3 +764,47 @@ input.tiny-wide { width: 8em; }
 .task-list a, .agenda a { color: var(--text); text-decoration: none; font-weight: 500; }
 .task-list a:hover, .agenda a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .task-head { margin-bottom: 16px; flex-wrap: wrap; gap: 8px 16px; }
+
+/* ---- Stage 9: attendance ---- */
+.clock-times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 4px 0 14px; }
+.clock-times > div { display: grid; gap: 4px; align-content: start; }
+.clock-times strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+.clock-form { display: grid; gap: 8px; }
+.button.wide { width: 100%; justify-content: center; min-height: 48px; font-size: 16px; }
+.home-clock { margin-bottom: 16px; }
+.att-strip { list-style: none; padding: 0; margin: 4px 0 12px; display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; max-width: 420px; }
+.att-day { display: inline-block; aspect-ratio: 1; min-width: 14px; border-radius: 6px; background: var(--border); }
+.att-strip .att-day { width: 100%; }
+.att-day.today { outline: 2px solid var(--text); outline-offset: 1px; }
+.att-day.s-present { background: color-mix(in srgb, var(--text) 55%, transparent); }
+.att-day.s-late { background: var(--attention); }
+.att-day.s-absent { background: #DC2626; }
+.att-day.s-leave, .att-day.s-excused, .att-day.s-holiday { background: color-mix(in srgb, var(--text) 22%, transparent); }
+.att-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.att-key .att-day { width: 12px; height: 12px; min-width: 12px; margin-right: -6px; border-radius: 3px; }
+.table tr.dim td { color: var(--muted); }
+.table tr.dim .person-cell img, .table tr.dim .person-cell .avatar { opacity: .6; }
+.inline-edit summary { cursor: pointer; color: var(--muted); list-style: none; }
+.inline-edit summary::-webkit-details-marker { display: none; }
+.inline-edit summary:hover { color: var(--text); text-decoration: underline; }
+.inline-edit[open] { min-width: 220px; }
+.inline-edit form { margin-top: 8px; }
+.inline-edit form + form { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
+.actions-cell { white-space: nowrap; }
+.actions-cell form.inline { display: inline; }
+.row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.stat-text { margin: 0; overflow-wrap: anywhere; }
+.person-cell.big { gap: 12px; }
+.day-picks { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.day-picks label.check { display: inline-flex; align-items: center; gap: 6px; }
+.day-picks input[type="checkbox"] { width: auto; flex: none; }
+@media (min-width: 601px) {
+  .att-table td:first-child { min-width: 12em; }
+}
+@media (max-width: 600px) {
+  .actions-cell { white-space: normal; }
+  .inline-edit[open] { min-width: 0; }
+}
+.actions-cell .link { color: var(--text); font-weight: 500; text-decoration: none; }
+.actions-cell .link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.filters .small-btn { align-self: end; min-height: 40px; display: inline-flex; align-items: center; }

@@ -743,4 +743,33 @@
       else { src.select(); document.execCommand('copy'); done(); }
     });
   });
+  // ---- Clock-in with location: read the phone's position, then send the form ----
+  document.querySelectorAll('form[data-clock-location]').forEach(function (form) {
+    var hint = form.querySelector('.clock-hint');
+    var button = form.querySelector('button[type="submit"]');
+    var sending = false;
+    form.addEventListener('submit', function (e) {
+      if (sending) return;
+      e.preventDefault();
+      if (!navigator.geolocation) {
+        if (hint) hint.textContent = 'This browser can’t share your location. Open the app in Chrome or Safari.';
+        return;
+      }
+      if (button) button.disabled = true;
+      if (hint) hint.textContent = 'Finding where you are…';
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        form.elements.lat.value = pos.coords.latitude;
+        form.elements.lng.value = pos.coords.longitude;
+        form.elements.accuracy.value = pos.coords.accuracy;
+        sending = true;
+        form.submit();
+      }, function (err) {
+        if (button) button.disabled = false;
+        if (!hint) return;
+        hint.textContent = err.code === 1
+          ? 'Location is blocked. Allow location for this site in your browser settings (and turn on Location on your phone), then try again.'
+          : 'Your phone couldn’t find where you are. Step outside or near a window, then try again.';
+      }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+    });
+  });
 })();

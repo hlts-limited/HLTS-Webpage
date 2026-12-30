@@ -13,6 +13,8 @@ $panelRows = array_merge(array_map(fn ($i) => $i + ['to_mark' => true], $panel['
 // Open tasks given to this person (and their own to-dos), soonest first.
 $myTasks = staff_can($session['roles'], 'tasks.self') ? array_slice(staff_tasks($session, ['view' => 'mine', 'status' => 'open']), 0, 5) : [];
 $taskCounts = $myTasks ? staff_task_counts($session) : null;
+// Clock in from Home: the first thing most staff do each day.
+$card = staff_can($session['roles'], 'attendance.self') ? staff_att_today($session) : null;
 ob_start();
 ?>
 <section class="hello">
@@ -20,6 +22,10 @@ ob_start();
   <p class="muted">You're on the new staff app. Parts marked “coming soon” are still in the current app.</p>
   <p><a class="button secondary" href="https://hlts-hr.vercel.app">Open the current staff app</a></p>
 </section>
+
+<?php if ($card && !$card['weekend'] && !$card['holiday']): $back = '/'; ?>
+<div class="grid-2 home-clock"><?php require __DIR__ . '/part-clock-card.php'; ?></div>
+<?php endif; ?>
 
 <div class="grid-2">
   <?php if (staff_can($session['roles'], 'messages.use')): ?>
@@ -99,7 +105,7 @@ ob_start();
   <h3>Your areas</h3>
   <ul class="tiles">
     <?php foreach ($modules as $item): ?>
-    <li><a href="<?= staff_e($item['path']) ?>"><span><?= staff_e($item['label']) ?></span><?php if ($item['stage'] > STAFF_BUILT_STAGE): ?><span class="muted small">Coming soon</span><?php endif; ?></a></li>
+    <li><a href="<?= staff_e($item['path']) ?>"><span><?= staff_e($item['label']) ?></span><?php if ($item['stage'] > STAFF_BUILT_STAGE && empty($item['ready'])): ?><span class="muted small">Coming soon</span><?php endif; ?></a></li>
     <?php endforeach; ?>
   </ul>
 </section>
