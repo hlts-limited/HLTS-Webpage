@@ -1,7 +1,8 @@
 <?php
 require __DIR__ . '/lib/app.php';
 
-$jobs = db_all("SELECT * FROM jobs WHERE status = 'published' AND (closes_on IS NULL OR closes_on = '' OR closes_on >= ?) ORDER BY created_at DESC", [date('Y-m-d')]);
+// Open roles come from Recruitment in the staff app; until it can be reached, from this site's admin.
+$jobs = app_jobs() ?? db_all("SELECT * FROM jobs WHERE status = 'published' AND (closes_on IS NULL OR closes_on = '' OR closes_on >= ?) ORDER BY created_at DESC", [date('Y-m-d')]);
 $selected = is_string($_GET['job'] ?? null) ? $_GET['job'] : '';
 $jobTitles = array_column($jobs, 'title', 'slug');
 // A vacancy application only shows when someone picks an open role; everyone else joins the talent pool.
@@ -35,6 +36,9 @@ echo page_hero([
           <div class="list-card__meta">
             <span class="chip"><?= icon('briefcase') ?> <?= h($job['job_type']) ?></span>
             <span class="chip chip--line"><?= icon('geo-alt') ?> <?= h($job['location']) ?></span>
+<?php if (!empty($job['starts'])): ?>
+            <span class="chip chip--line"><?= icon('calendar-event') ?> Starts <?= h($job['starts']) ?></span>
+<?php endif; ?>
 <?php if ($job['closes_on']): ?>
             <span class="chip chip--magenta"><?= icon('calendar-x') ?> Closes <?= h(format_date($job['closes_on'])) ?></span>
 <?php endif; ?>

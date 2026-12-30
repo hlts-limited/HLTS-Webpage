@@ -10,7 +10,7 @@ $org = (string) config('site_name', 'HLTS Limited');
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="same-origin">
 <title><?= staff_e($title) ?> · <?= staff_e($org) ?></title>
-<link rel="stylesheet" href="/assets/staff.css?v=25">
+<link rel="stylesheet" href="/assets/staff.css?v=26">
 </head>
 <body>
 <main class="card wide pay-page">

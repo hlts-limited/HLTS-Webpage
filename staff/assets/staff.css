@@ -687,3 +687,56 @@ input.tiny-wide { width: 8em; }
 @media (max-width: 760px) {
   .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---- Stage 7: recruitment ---- */
+.chip.muted-chip { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+.button.danger { background: transparent; color: #B91C1C; border: 1px solid color-mix(in srgb, #DC2626 45%, transparent); }
+@media (prefers-color-scheme: dark) { .button.danger { color: #F87171; } }
+.funnel { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.funnel li { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.funnel strong { font-size: 22px; font-weight: 500; line-height: 1.2; }
+.funnel .bar { display: block; height: 6px; border-radius: 3px; background: var(--border); position: relative; overflow: hidden; }
+.funnel .bar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w, 0%); background: var(--accent); border-radius: 3px; }
+.grid-main-side { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 20px; align-items: start; }
+.stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.stack > .panel, .grid-main-side > .panel { margin-bottom: 0; }
+.chip-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.chip-tabs a { padding: 5px 12px; border: 1px solid var(--border); border-radius: 999px; color: var(--text); text-decoration: none; font-size: 13px; }
+.chip-tabs a[aria-current] { border-color: var(--accent); color: var(--link); }
+.agenda { list-style: none; margin: 0; padding: 0; }
+.agenda li { display: grid; grid-template-columns: 3.6em minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 10px 0; border-top: 1px solid var(--border); }
+.agenda li:first-child { border-top: 0; }
+.agenda li p { margin: 2px 0 0; }
+.agenda a { color: var(--text); font-weight: 500; text-decoration: none; }
+.agenda a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.agenda-time { font-variant-numeric: tabular-nums; font-weight: 500; font-size: 13px; }
+.avatar-row { display: inline-flex; vertical-align: middle; }
+.avatar-row .avatar + .avatar { margin-left: -8px; box-shadow: 0 0 0 2px var(--card); }
+.progress { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; margin: 4px 0 12px; }
+.progress span { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.checklist { list-style: none; margin: 0; padding: 0; }
+.checklist li { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 6px 0 6px 26px; }
+.checklist li::before { content: ""; position: absolute; left: 2px; top: 9px; width: 12px; height: 12px; border: 1.5px solid var(--muted); border-radius: 50%; }
+.checklist li.done { color: var(--muted); }
+.checklist li.done::before { border-color: var(--ok); background: var(--ok); }
+.checklist li.done::after { content: ""; position: absolute; left: 6px; top: 11px; width: 4px; height: 7px; border: solid var(--card); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.person-head { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.person-head h2 { margin: 0 0 4px; }
+.pipeline.six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.pipeline li > span { display: flex; flex-direction: row; justify-content: space-between; align-items: baseline; padding: 8px 12px; border: 1px solid var(--border); border-radius: 14px; }
+.pipeline li > span strong { font-size: 17px; font-weight: 500; }
+.prose { white-space: normal; overflow-wrap: anywhere; margin-top: 8px; }
+.score-row { gap: 6px 14px; }
+@media (min-width: 601px) {
+  .rec-table td:first-child { min-width: 12em; }
+  .rec-table td.rec-next { min-width: 9em; }
+  .rec-table td:nth-child(2) { min-width: 8em; }
+  .rec-table td.rec-next .chip { white-space: normal; }
+}
+@media (max-width: 1000px) {
+  .grid-main-side { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .funnel { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; }
+  .pipeline.six { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

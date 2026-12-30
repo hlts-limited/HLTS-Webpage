@@ -8,7 +8,8 @@
  *                     (config app_sync.secret, the key the website signs with).
  *
  * Enquiries become leads in the pipeline; everything is kept as a website submission so nothing is
- * lost (job applications wait there for Recruitment). Resends are recognised and ignored.
+ * lost; job applications and talent-pool sign-ups become applicants in Recruitment. Resends are
+ * recognised and ignored.
  */
 
 declare(strict_types=1);
@@ -137,11 +138,18 @@ function staff_web_receive(string $payload, ?array $file): array
     ]);
 
     $leadId = $area === 'enquiries' ? staff_web_make_lead($id, $source, $form, $json, $fields, $email) : null;
+    // Job applications and talent-pool sign-ups go straight into Recruitment.
+    $applicantId = $area === 'recruitment' ? staff_rec_from_submission($id) : null;
     $who = $str('name', 160) ?? $str('organisation', 160) ?? $email ?? 'someone';
     [, $roles] = STAFF_WEB_AREAS[$area];
-    staff_notify(staff_users_with_roles($roles), STAFF_WEB_FORMS[$form] . ': ' . $who, $str('summary', 300), $leadId ? '/clients/leads/' . $leadId : '/clients/website/' . $id);
+    $href = $leadId ? '/clients/leads/' . $leadId : ($applicantId ? '/recruitment/applicants/' . $applicantId : '/clients/website/' . $id);
+    $notify = staff_users_with_roles($roles);
+    if ($applicantId && ($owner = staff_value('SELECT owner_id FROM rec_applicants WHERE id = ?', [$applicantId]))) {
+        $notify = array_values(array_unique(array_merge($notify, [$owner])));
+    }
+    staff_notify($notify, STAFF_WEB_FORMS[$form] . ': ' . $who, $str('summary', 300), $href);
     // Personal details stay out of the audit log; the submission holds them.
-    staff_audit('website.received', null, 'website_submission', $id, ['form' => $form, 'area' => $area, 'source' => $source, 'cv' => (bool) $cv, 'lead' => $leadId]);
+    staff_audit('website.received', null, 'website_submission', $id, ['form' => $form, 'area' => $area, 'source' => $source, 'cv' => (bool) $cv, 'lead' => $leadId, 'applicant' => $applicantId]);
     return [200, ['ok' => true, 'id' => $id, 'duplicate' => false]];
 }
 

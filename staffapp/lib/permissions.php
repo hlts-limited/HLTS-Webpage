@@ -132,7 +132,9 @@ function staff_permissions(): array
         'crm.write' => ['ceo', 'ops_manager'],
         // The price list is the CEO's; the sales team (sales.guide) uses it.
         'prices.manage' => ['ceo'],
+        // Recruitment (stage 7): HR and the CEO, as in the old app. Anyone can sit on an interview panel.
         'recruitment.read' => ['ceo', 'welfare_hr'],
+        'recruitment.write' => ['ceo', 'welfare_hr'],
     ];
     return $p;
 }
@@ -197,7 +199,7 @@ function staff_nav(): array
 }
 
 /** The highest build stage that's live: menu items from later stages show "coming soon". */
-const STAFF_BUILT_STAGE = 6;
+const STAFF_BUILT_STAGE = 7;
 
 /** The menu entries these roles may open. */
 function staff_nav_for(array $roles): array

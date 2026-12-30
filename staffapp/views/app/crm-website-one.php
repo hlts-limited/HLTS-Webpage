@@ -11,6 +11,7 @@ if (staff_can($session['roles'], 'crm.read')) {
     <div><h2><?= staff_e((string) ($s['name'] ?: $s['organisation'] ?: $s['email'] ?: 'Someone')) ?> <span class="chip<?= $s['status'] === 'new' ? ' warn' : '' ?>"><?= staff_e(STAFF_WEB_STATUS[$s['status']] ?? $s['status']) ?></span></h2>
       <p class="muted small"><?= staff_e(STAFF_WEB_FORMS[$s['form']] ?? $s['form']) ?> · <?= staff_e(STAFF_WEB_AREAS[$s['area']][0] ?? $s['area']) ?> · sent <?= staff_e(staff_when($s['submitted_at'])) ?></p></div>
     <?php if ($s['lead_id']): ?><a class="button secondary" href="/clients/leads/<?= staff_e($s['lead_id']) ?>">Open the lead</a><?php endif; ?>
+    <?php if (!empty($s['applicant_id']) && staff_can($session['roles'], 'recruitment.read')): ?><a class="button secondary" href="/recruitment/applicants/<?= staff_e($s['applicant_id']) ?>">Open in Recruitment</a><?php endif; ?>
   </div>
   <dl class="facts">
     <?php if ($s['organisation']): ?><dt>Organisation</dt><dd><?= staff_e($s['organisation']) ?></dd><?php endif; ?>
@@ -29,7 +30,6 @@ if (staff_can($session['roles'], 'crm.read')) {
     </div>
     <div class="row-buttons"><button class="button secondary" type="submit">Save</button></div>
   </form>
-  <?php if ($s['area'] === 'recruitment'): ?><p class="muted small">Job seekers move into Recruitment when that part of the app is built.</p><?php endif; ?>
 </section>
 <?php
 $body = ob_get_clean();

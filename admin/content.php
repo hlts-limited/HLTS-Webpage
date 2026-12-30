@@ -234,6 +234,9 @@ admin_start($type['label'], $type['nav']);
 if ($action === 'list'):
     $rows = db_all("SELECT * FROM $table ORDER BY {$type['order']}");
 ?>
+<?php if ($typeKey === 'jobs' && app_jobs() !== null): ?>
+<div class="notice mb-4"><?= icon('briefcase') ?><p>The careers page now shows the open roles from Recruitment in the staff app, so jobs here are no longer shown. Post new roles in the staff app.</p></div>
+<?php endif; ?>
 <div class="panel">
   <div class="panel__head">
     <h2><?= count($rows) ?> <?= h(strtolower($type['label'])) ?></h2>

@@ -392,8 +392,12 @@ same('ops sees enquiries, support and general', staff_web_areas_for($ops['roles'
 same('ops counts', staff_web_counts($ops['roles']), ['enquiries' => 2, 'support' => 1, 'general' => 1]);
 same('Welfare can’t open an enquiry', staff_web_submission($hr['roles'], $sub['id']), null);
 check('Welfare can open the application', staff_web_submission($hr['roles'], $cv['id']) !== null);
-same('Welfare’s list', array_column(staff_web_list($hr['roles']), 'name'), ['Bad File', 'Ngozi Ade']);
-same('a filter can’t widen access', count(staff_web_list($hr['roles'], ['area' => 'enquiries'])), 2);
+// Job seekers move straight into Recruitment, so their forms are already dealt with here.
+same('Welfare has no new forms waiting', staff_web_list($hr['roles']), []);
+$welfareList = array_column(staff_web_list($hr['roles'], ['status' => 'all']), 'name');
+sort($welfareList);
+same('Welfare’s list', $welfareList, ['Bad File', 'Ngozi Ade']);
+same('a filter can’t widen access', count(staff_web_list($hr['roles'], ['area' => 'enquiries', 'status' => 'all'])), 2);
 same('status changed', staff_web_set_status($ops, $sub['id'], 'done', 'Lead created'), null);
 same('Welfare can’t change an enquiry', staff_web_set_status($hr, $sub['id'], 'spam', ''), 'That form is no longer here.');
 same('bad status refused', staff_web_set_status($ops, $sub['id'], 'gone', ''), 'Choose a status.');

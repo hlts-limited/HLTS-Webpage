@@ -34,6 +34,7 @@ if (is_post()) {
 }
 
 app_prices(APP_PRICES_REFRESH_SECONDS);
+app_jobs(APP_JOBS_REFRESH_SECONDS);
 $counts = app_sync_counts();
 $problems = db_all("SELECT s.*, l.type, l.created_at AS lead_at FROM app_sync s LEFT JOIN leads l ON l.id = s.lead_id WHERE s.status IN ('pending', 'failed') ORDER BY s.id DESC LIMIT 100");
 $types = lead_types() + ['payment' => 'Course payment'];
@@ -70,6 +71,7 @@ admin_start('Staff app sync', 'app-sync');
 </div>
 
 <div class="notice mb-4"><?= icon('tags') ?><p><strong>School prices.</strong> <?= h(app_prices_status()) ?> To change a price, edit it in the staff app; this website follows within the hour.</p></div>
+<div class="notice mb-4"><?= icon('briefcase') ?><p><strong>Jobs.</strong> <?= h(app_jobs_status()) ?></p></div>
 
 <?php if ($problems): ?>
 <div class="table-wrap">

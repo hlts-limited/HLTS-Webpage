@@ -1,7 +1,7 @@
 <?php
 /**
  * Resend form submissions and course payments the staff app hasn't received yet,
- * and refresh the website's copy of the school price list from the app.
+ * and refresh the website's copies of the school price list and open jobs from the app.
  * Run from cPanel > Cron Jobs every 15 minutes:
  *
  *   php /home/USER/public_html/bin/app-sync.php
@@ -18,6 +18,7 @@ require dirname(__DIR__) . '/lib/app.php';
 
 $result = app_sync_run(50);
 $result['prices'] = app_prices(APP_PRICES_REFRESH_SECONDS) ? 'from app' : 'built-in';
+$result['jobs'] = app_jobs(APP_JOBS_REFRESH_SECONDS) !== null ? 'from app' : 'website admin';
 $result['errors_emailed'] = error_digest();
 echo json_encode($result), PHP_EOL;
 

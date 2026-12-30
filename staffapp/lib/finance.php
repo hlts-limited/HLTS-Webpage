@@ -880,6 +880,7 @@ function staff_daily_jobs(bool $force = false): ?array
         $r = staff_fin_daily($today);
         $r['payroll_locked'] = staff_payroll_lock_finished();
         $r['crm'] = staff_crm_daily($today);
+        $r['recruitment'] = staff_rec_daily($today);
         return $r;
     } catch (Throwable $e) {
         error_log('[staff daily] ' . $e->getMessage());

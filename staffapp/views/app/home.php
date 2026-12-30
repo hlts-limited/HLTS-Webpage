@@ -7,6 +7,9 @@ $first = explode(' ', trim((string) $user['name']))[0] ?: 'there';
 $modules = array_values(array_filter(staff_nav_for($session['roles']), fn ($i) => $i['path'] !== '/'));
 $chats = staff_can($session['roles'], 'messages.use') ? array_slice(array_values(array_filter(staff_my_conversations($session['user_id'], 30), fn ($c) => $c['unread'] > 0)), 0, 5) : [];
 $notes = staff_all('SELECT * FROM notifications WHERE user_id = ? AND read_at IS NULL ORDER BY id DESC LIMIT 8', [$session['user_id']]);
+// Interviews this person sits on: coming up, and ones still waiting for their mark.
+$panel = staff_rec_my_interviews($session['user_id']);
+$panelRows = array_merge(array_map(fn ($i) => $i + ['to_mark' => true], $panel['to_mark']), array_slice($panel['upcoming'], 0, 4));
 ob_start();
 ?>
 <section class="hello">
@@ -50,6 +53,22 @@ ob_start();
     <?php endif; ?>
   </section>
 </div>
+
+<?php if ($panelRows): ?>
+<section class="panel">
+  <div class="panel-head"><h3>Interviews you’re on</h3><?php if (staff_can($session['roles'], 'recruitment.read')): ?><a class="small" href="/recruitment/interviews">All interviews</a><?php endif; ?></div>
+  <ul class="agenda">
+    <?php foreach ($panelRows as $i): ?>
+    <li>
+      <span class="agenda-time"><?= staff_e(staff_when($i['starts_at'], 'j M')) ?><br><?= staff_e(staff_when($i['starts_at'], 'H:i')) ?></span>
+      <div><a href="/recruitment/interviews/<?= staff_e($i['id']) ?>"><?= staff_e($i['applicant_name']) ?></a>
+        <p class="small muted"><?= staff_e(STAFF_REC_KINDS[$i['kind']]) ?> · <?= staff_e($i['role']) ?> · <?= staff_e($i['place']) ?></p></div>
+      <?php if (!empty($i['to_mark'])): ?><span class="chip warn">Give your mark</span><?php endif; ?>
+    </li>
+    <?php endforeach; ?>
+  </ul>
+</section>
+<?php endif; ?>
 
 <?php if ($modules): ?>
 <section class="panel">

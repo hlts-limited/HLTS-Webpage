@@ -50,6 +50,10 @@ function staff_dispatch(string $method, string $path): void
         staff_api_website_prices();
         return;
     }
+    if ($key === 'GET /api/webhooks/website/jobs') {
+        staff_api_website_jobs();
+        return;
+    }
     foreach ([
         ['GET', "#^/pay/$token$#", 'staff_page_pay'],
         ['GET', "#^/pay/$token/pdf$#", 'staff_get_pay_pdf'],
@@ -298,6 +302,31 @@ function staff_app_routes(): array
         ['POST', "#^/clients/$id$#", 'staff_post_crm_client', 'crm.read'],
         ['POST', "#^/clients/$id/(log|contact|contract)$#", 'staff_post_crm_client_action', 'crm.read'],
         ['POST', "#^/clients/$id/(contact|contract|contact-remove|contract-remove)/$id$#", 'staff_post_crm_client_action', 'crm.read'],
+
+        ['GET', '#^/recruitment$#', 'staff_page_rec', 'recruitment.read'],
+        ['GET', '#^/recruitment/jobs$#', 'staff_page_rec_jobs', 'recruitment.read'],
+        ['GET', '#^/recruitment/jobs/new$#', 'staff_page_rec_job_new', 'recruitment.write'],
+        ['POST', '#^/recruitment/jobs/new$#', 'staff_post_rec_job_new', 'recruitment.write'],
+        ['GET', "#^/recruitment/jobs/$id$#", 'staff_page_rec_job', 'recruitment.read'],
+        ['POST', "#^/recruitment/jobs/$id$#", 'staff_post_rec_job', 'recruitment.write'],
+        ['POST', "#^/recruitment/jobs/$id/status$#", 'staff_post_rec_job_status', 'recruitment.write'],
+        ['GET', '#^/recruitment/applicants$#', 'staff_page_rec_applicants', 'recruitment.read'],
+        ['GET', '#^/recruitment/applicants/new$#', 'staff_page_rec_applicant_new', 'recruitment.write'],
+        ['POST', '#^/recruitment/applicants/new$#', 'staff_post_rec_applicant_new', 'recruitment.write'],
+        ['GET', "#^/recruitment/applicants/$id$#", 'staff_page_rec_applicant', 'recruitment.read'],
+        ['POST', "#^/recruitment/applicants/$id$#", 'staff_post_rec_applicant', 'recruitment.write'],
+        ['POST', "#^/recruitment/applicants/$id/(stage|reject|withdraw|reopen|assign|owner|note|book|offer|hire|onboarding|delete)$#", 'staff_post_rec_applicant_action', 'recruitment.write'],
+        ['GET', "#^/recruitment/applicants/$id/cv$#", 'staff_get_rec_cv', 'recruitment.read'],
+        ['GET', '#^/recruitment/pool$#', 'staff_page_rec_pool', 'recruitment.read'],
+        ['GET', '#^/recruitment/offers$#', 'staff_page_rec_offers', 'recruitment.read'],
+        ['POST', "#^/recruitment/offers/$id$#", 'staff_post_rec_offer_answer', 'recruitment.write'],
+        ['GET', '#^/recruitment/onboarding$#', 'staff_page_rec_onboarding', 'recruitment.read'],
+        ['GET', '#^/recruitment/interviews$#', 'staff_page_rec_interviews', 'recruitment.read'],
+        // Panel members (any staff) open, and mark, the interviews they sit on.
+        ['GET', "#^/recruitment/interviews/$id$#", 'staff_page_rec_interview', null],
+        ['GET', "#^/recruitment/interviews/$id/cv$#", 'staff_get_rec_interview_cv', null],
+        ['POST', "#^/recruitment/interviews/$id/score$#", 'staff_post_rec_interview_score', null],
+        ['POST', "#^/recruitment/interviews/$id/status$#", 'staff_post_rec_interview_status', 'recruitment.write'],
 
         ['GET', '#^/messages$#', 'staff_page_messages', 'messages.use'],
         ['GET', '#^/messages/new$#', 'staff_page_messages_new', 'messages.use'],
