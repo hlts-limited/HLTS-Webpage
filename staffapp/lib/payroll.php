@@ -45,6 +45,8 @@ function staff_payroll_default_rates(): array
         'late_naira' => 2000, 'late_grace_minutes' => 10,
         // 'day_pay': a day's pay (salary ÷ working days in the month) per day. 'fixed': absence_naira per day.
         'absence_rule' => 'day_pay', 'absence_naira' => 0,
+        // Each task set by someone else that was missed (done late or still open), as in the old app.
+        'overdue_task_on' => true, 'overdue_task_naira' => 4000,
         'max_penalty_pct' => 50.0,
         'penalty_categories' => ['KPI fine', 'Lost or damaged item', 'Misconduct', 'Other'],
         'bonus_types' => ['Performance', 'Overtime', '13th month', 'KPI bonus', 'Other'],
@@ -122,10 +124,10 @@ function staff_payroll_save_rates(array $session, array $in): ?string
         }
         $r[$name] = $v;
     }
-    foreach (['pension_on', 'nhf_on', 'nhis_on', 'nsitf_on', 'itf_on', 'paye_on'] as $name) {
+    foreach (['pension_on', 'nhf_on', 'nhis_on', 'nsitf_on', 'itf_on', 'paye_on', 'overdue_task_on'] as $name) {
         $r[$name] = !empty($in[$name]);
     }
-    foreach (['rent_relief_cap_naira', 'late_naira', 'absence_naira'] as $name) {
+    foreach (['rent_relief_cap_naira', 'late_naira', 'absence_naira', 'overdue_task_naira'] as $name) {
         $v = $naira($name);
         if ($v === null) {
             return 'Check the amount for ' . str_replace(['_naira', '_'], ['', ' '], $name) . '.';
@@ -303,7 +305,8 @@ function staff_payroll_working_days(string $period): int
 
 /**
  * Stage 3 for one person. $in: pay_after_tax, gross, late_days, absent_days, working_days, carried,
- * adjustments [kind, category, amount_kobo, reason], loans [id, kind, instalment_kobo, balance_kobo].
+ * adjustments [kind, category, amount_kobo, reason], loans [id, kind, instalment_kobo, balance_kobo],
+ * late_tasks [titles] (missed tasks due this month).
  */
 function staff_payroll_defaults(array $in, array $rates): array
 {
@@ -311,6 +314,9 @@ function staff_payroll_defaults(array $in, array $rates): array
     $dayPay = $in['working_days'] > 0 ? (int) round($in['gross'] / $in['working_days']) : 0;
     $absentDays = max(0, (int) $in['absent_days']);
     $absence = $rates['absence_rule'] === 'fixed' ? $absentDays * (int) $rates['absence_naira'] * 100 : $absentDays * $dayPay;
+    // Runs calculated before Stage 8 kept rates without this rule: treat it as off for them.
+    $lateTasks = !empty($rates['overdue_task_on']) ? array_values((array) ($in['late_tasks'] ?? [])) : [];
+    $taskFine = count($lateTasks) * (int) ($rates['overdue_task_naira'] ?? 0) * 100;
     $byCategory = [];
     $waived = 0;
     $bonuses = [];
@@ -327,7 +333,7 @@ function staff_payroll_defaults(array $in, array $rates): array
     }
     $manual = array_sum($byCategory);
     $carried = max(0, (int) $in['carried']);
-    $before = $late + $absence + $manual + $carried;
+    $before = $late + $absence + $taskFine + $manual + $carried;
     $waivedUsed = min($waived, $before);
     $total = $before - $waivedUsed;
     $cap = (int) floor(max(0, (int) $in['pay_after_tax']) * (float) $rates['max_penalty_pct'] / 100);
@@ -356,6 +362,7 @@ function staff_payroll_defaults(array $in, array $rates): array
         'defaults' => [
             'days' => ['late' => (int) $in['late_days'], 'absent' => $absentDays, 'working' => (int) $in['working_days']],
             'late' => $late, 'absence' => $absence, 'day_pay' => $dayPay, 'by_category' => $cats, 'carried' => $carried,
+            'tasks' => $taskFine, 'task_titles' => array_slice($lateTasks, 0, 5), 'task_count' => count($lateTasks),
             'waived' => $waivedUsed, 'total' => $total, 'cap' => $cap, 'carry_forward' => $carryForward,
             'bonuses' => $bonuses, 'loans' => $loanLines,
         ],
@@ -536,6 +543,7 @@ function staff_payroll_compute(array $run, array $rates, int $stage): array
         }
     }
     $working = staff_payroll_working_days($period);
+    $lateTasks = $stage >= 3 ? staff_task_late_for_payroll($period) : [];
     foreach (staff_payroll_staff_for($period) as $e) {
         $profile = staff_payroll_profile($e['id']);
         $s = staff_payroll_statutory((int) $e['salary_kobo'], $rates, $profile);
@@ -554,7 +562,7 @@ function staff_payroll_compute(array $run, array $rates, int $stage): array
             $d = staff_payroll_defaults([
                 'pay_after_tax' => $afterTax, 'gross' => $item['gross_kobo'], 'working_days' => $working,
                 'late_days' => (int) ($days[$e['id']]['late_days'] ?? 0), 'absent_days' => (int) ($days[$e['id']]['absent_days'] ?? 0),
-                'carried' => $carried[$e['id']] ?? 0, 'adjustments' => $adjustments[$e['id']] ?? [],
+                'carried' => $carried[$e['id']] ?? 0, 'adjustments' => $adjustments[$e['id']] ?? [], 'late_tasks' => $lateTasks[$e['id']] ?? [],
                 'loans' => staff_payroll_loans_due($e['id'], $period, $run['id']),
             ], $rates);
             $item['penalties_kobo'] = $d['penalties_kobo'];
@@ -704,7 +712,7 @@ function staff_payroll_review(array $session, string $period, int $stage): ?stri
     }
     if (!staff_payroll_still_current($run, $stage)) {
         return $stage === 3
-            ? 'Late days, absences, penalties, bonuses or loans have changed since you calculated. Press Calculate again.'
+            ? 'Late days, absences, missed tasks, penalties, bonuses or loans have changed since you calculated. Press Calculate again.'
             : 'Salaries, staff or bank details have changed since you calculated. Press Calculate again.';
     }
     $now = staff_now();

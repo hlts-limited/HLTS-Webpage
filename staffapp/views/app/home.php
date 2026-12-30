@@ -10,6 +10,9 @@ $notes = staff_all('SELECT * FROM notifications WHERE user_id = ? AND read_at IS
 // Interviews this person sits on: coming up, and ones still waiting for their mark.
 $panel = staff_rec_my_interviews($session['user_id']);
 $panelRows = array_merge(array_map(fn ($i) => $i + ['to_mark' => true], $panel['to_mark']), array_slice($panel['upcoming'], 0, 4));
+// Open tasks given to this person (and their own to-dos), soonest first.
+$myTasks = staff_can($session['roles'], 'tasks.self') ? array_slice(staff_tasks($session, ['view' => 'mine', 'status' => 'open']), 0, 5) : [];
+$taskCounts = $myTasks ? staff_task_counts($session) : null;
 ob_start();
 ?>
 <section class="hello">
@@ -53,6 +56,27 @@ ob_start();
     <?php endif; ?>
   </section>
 </div>
+
+<?php if (staff_can($session['roles'], 'tasks.self')): ?>
+<section class="panel">
+  <div class="panel-head"><h3>My tasks<?php if ($taskCounts && $taskCounts['mine_overdue']): ?> <span class="chip warn"><?= (int) $taskCounts['mine_overdue'] ?> overdue</span><?php endif; ?></h3><a class="small" href="/tasks">All tasks</a></div>
+  <?php if (!$myTasks): ?>
+    <p class="muted">Nothing on your list. <a href="/tasks/new?for=me">Add a to-do</a></p>
+  <?php else: ?>
+  <ul class="task-list">
+    <?php foreach ($myTasks as $t): ?>
+    <li>
+      <form method="post" action="/tasks/<?= staff_e($t['id']) ?>/done" class="inline-form"><?= staff_csrf_field($session) ?><input type="hidden" name="back" value="/">
+        <button class="tick" type="submit" aria-label="Mark “<?= staff_e($t['title']) ?>” done"></button></form>
+      <div><a href="/tasks/<?= staff_e($t['id']) ?>"><?= staff_e($t['title']) ?></a>
+        <p class="small muted"><?= staff_e($t['from']) ?><?= $t['status'] === 'blocked' ? ' · stuck' : ($t['progress'] ? ' · ' . (int) $t['progress'] . '%' : '') ?></p></div>
+      <?php require __DIR__ . '/part-task-due.php'; ?>
+    </li>
+    <?php endforeach; ?>
+  </ul>
+  <?php endif; ?>
+</section>
+<?php endif; ?>
 
 <?php if ($panelRows): ?>
 <section class="panel">

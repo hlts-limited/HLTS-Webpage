@@ -97,6 +97,12 @@ require __DIR__ . '/part-payroll-tabs.php';
     <label class="check"><input type="radio" name="absence_rule" value="fixed"<?= ($in['absence_rule'] ?? $r['absence_rule']) === 'fixed' ? ' checked' : '' ?><?= $dis ?>> A fixed amount per day</label>
     <label>Fixed amount (₦) <input name="absence_naira" inputmode="decimal" value="<?= $v('absence_naira') ?>"<?= $dis ?>></label>
   </fieldset>
+  <fieldset>
+    <legend>Missed tasks</legend>
+    <label class="check"><input type="checkbox" name="overdue_task_on" value="1"<?= $on('overdue_task_on') ?><?= $dis ?>> Fine each task set by someone else that’s done late or still open after its due date</label>
+    <label>Fine per missed task (₦) <input name="overdue_task_naira" inputmode="decimal" value="<?= $v('overdue_task_naira') ?>"<?= $dis ?>></label>
+    <p class="muted small">Counted in the month the task was due. The CEO or Ops can excuse a deadline on the task, and then there’s no fine.</p>
+  </fieldset>
   <label>Most that penalties can take, as % of pay after tax <span class="muted small">(the rest carries to next month)</span><input name="max_penalty_pct" inputmode="decimal" value="<?= $v('max_penalty_pct') ?>"<?= $dis ?>></label>
   <div class="form-row">
     <label>Penalty categories <span class="muted small">one per line</span><textarea name="penalty_categories" rows="5"<?= $dis ?>><?= staff_e((string) ($in['penalty_categories'] ?? implode("\n", $r['penalty_categories']))) ?></textarea></label>

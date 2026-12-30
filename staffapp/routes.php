@@ -328,6 +328,21 @@ function staff_app_routes(): array
         ['POST', "#^/recruitment/interviews/$id/score$#", 'staff_post_rec_interview_score', null],
         ['POST', "#^/recruitment/interviews/$id/status$#", 'staff_post_rec_interview_status', 'recruitment.write'],
 
+        // Tasks: everyone has their own; who can see or change one is checked per task.
+        ['GET', '#^/tasks$#', 'staff_page_tasks', 'tasks.self'],
+        ['GET', '#^/tasks/set$#', 'staff_page_tasks_set', 'tasks.assign'],
+        ['GET', '#^/tasks/all$#', 'staff_page_tasks_all', 'tasks.readAll'],
+        ['GET', '#^/tasks/new$#', 'staff_page_task_new', 'tasks.self'],
+        ['POST', '#^/tasks/new$#', 'staff_post_task_new', 'tasks.self'],
+        ['GET', '#^/tasks/repeating$#', 'staff_page_task_series_list', 'tasks.assign'],
+        ['GET', '#^/tasks/repeating/new$#', 'staff_page_task_series_new', 'tasks.assign'],
+        ['POST', '#^/tasks/repeating/new$#', 'staff_post_task_series_new', 'tasks.assign'],
+        ['GET', "#^/tasks/repeating/$id$#", 'staff_page_task_series', 'tasks.assign'],
+        ['POST', "#^/tasks/repeating/$id$#", 'staff_post_task_series', 'tasks.assign'],
+        ['GET', "#^/tasks/$id$#", 'staff_page_task', 'tasks.self'],
+        ['POST', "#^/tasks/$id/done$#", 'staff_post_task_done', 'tasks.self'],
+        ['POST', "#^/tasks/$id/(progress|note|edit|cancel|reopen|excuse|delete)$#", 'staff_post_task_action', 'tasks.self'],
+
         ['GET', '#^/messages$#', 'staff_page_messages', 'messages.use'],
         ['GET', '#^/messages/new$#', 'staff_page_messages_new', 'messages.use'],
         ['POST', '#^/messages/new$#', 'staff_post_messages_new', 'messages.use'],

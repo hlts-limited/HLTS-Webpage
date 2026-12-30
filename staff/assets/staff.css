@@ -740,3 +740,27 @@ input.tiny-wide { width: 8em; }
   .funnel { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 14px; }
   .pipeline.six { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---- Stage 8: tasks ---- */
+.stat-num.warn-text { color: var(--attention); }
+.progress.inline { display: inline-block; width: 70px; margin: 0; vertical-align: middle; }
+.task-table td:first-child { min-width: 14em; }
+.stat-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 600px) {
+  .stat-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  .stat-grid.three .stat p.muted { display: none; }
+  .task-table td:first-child { min-width: 0; }
+}
+.task-list { list-style: none; margin: 0; padding: 0; }
+.task-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 10px 0; border-top: 1px solid var(--border); }
+.task-list li:first-child { border-top: 0; }
+.task-list p { margin: 2px 0 0; }
+.task-list .chip { white-space: nowrap; }
+.tick { width: 20px; height: 20px; margin-top: 1px; padding: 0; border: 1.5px solid var(--muted); border-radius: 50%; background: transparent; cursor: pointer; }
+.tick:hover, .tick:focus-visible { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+/* A tick box in a filter bar keeps its own size (the filter rule above stretches inputs). */
+.filters input[type="checkbox"] { flex: none; width: auto; }
+.filters label.check { align-self: end; min-height: 40px; }
+.task-list a, .agenda a { color: var(--text); text-decoration: none; font-weight: 500; }
+.task-list a:hover, .agenda a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.task-head { margin-bottom: 16px; flex-wrap: wrap; gap: 8px 16px; }

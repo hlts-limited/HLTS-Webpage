@@ -230,6 +230,10 @@ function staff_payslip_pdf(array $it): string
         if ($df['absence']) {
             $row('Absence without permission (' . $days((int) $df['days']['absent']) . ')', (int) $df['absence'], false, true);
         }
+        if (!empty($df['tasks'])) {
+            $n = (int) $df['task_count'];
+            $row('Missed tasks (' . $n . ')', (int) $df['tasks'], false, true, implode(', ', (array) $df['task_titles']) . ($n > count((array) $df['task_titles']) ? ' …' : ''));
+        }
         foreach ($df['by_category'] as $c) {
             $row($c['name'], (int) $c['amount'], false, true);
         }
